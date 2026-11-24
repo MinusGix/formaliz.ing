@@ -1,9 +1,8 @@
-{% macro ledger(pages, show_kind=false) %}
+{% macro ledger(pages) %}
 <ol class="ledger">
 {% for p in pages %}
   <li>
     <div class="ledger-line">
-      {% if show_kind %}<span class="ledger-no">{{ p.kind }}</span>{% else %}<span class="ledger-no">{{ p.number_padded }}</span>{% endif %}
       <a class="ledger-title" href="{{ p.url }}">{{ p.title }}</a>
       {% if p.draft %}<span class="ledger-draft">draft</span>{% endif %}
       <span class="leader" aria-hidden="true"></span>

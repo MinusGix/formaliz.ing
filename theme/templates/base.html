@@ -43,11 +43,6 @@ window.MathJax = {
 <body class="tex2jax_ignore {{ site.body_class }}">
 <div class="sheet{% if has_footnotes %} with-margin{% endif %}">
 <header class="masthead {% block masthead_class %}{% endblock %}">
-  <div class="rule-heavy"></div>
-  <div class="masthead-meta">
-    <span>Vol. {{ volume|roman }} · No. {{ entry_count }}</span>
-    <span>{{ build_date }}</span>
-  </div>
   <div class="masthead-body">
   <div class="masthead-name">
   <p class="masthead-title"><a href="/">{{ site.title }}</a></p>
@@ -57,15 +52,13 @@ window.MathJax = {
     {% for link in site.nav %}<a href="{{ link.url }}">{{ link.title }}</a>{% if not loop.last %}<span class="sep" aria-hidden="true">·</span>{% endif %}{% endfor %}
   </nav>
   </div>
-  <div class="rule-heavy flip"></div>
 </header>
 <main>
 {% block main %}{% endblock %}
 </main>
 <footer class="colophon">
-  <p class="ornament" aria-hidden="true">❧</p>
-  <p>Set in EB Garamond &amp; IM Fell English. Composed on the Press, a small engine of Rust.</p>
-  <p><a href="/feed.xml">Atom feed</a> · <a href="/tags/">Index of subjects</a> · <button type="button" class="theme-toggle">Gaslight / Daylight</button></p>
+  <p>Set in EB Garamond and IM Fell English. Built with a small Rust site generator.</p>
+  <p><a href="/feed.xml">Atom feed</a> · <a href="/tags/">Tags</a> · <button type="button" class="theme-toggle">Dark / Light</button></p>
 </footer>
 </div>
 <script>

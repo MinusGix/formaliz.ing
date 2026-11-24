@@ -4,6 +4,6 @@
 {% if page %}<div class="entry-body home-intro">
 {{ page.content|safe }}
 </div>{% endif %}
-<h2 class="rubric">Latest Dispatches</h2>
-{% if recent %}{{ ledger(recent, true) }}{% else %}<p class="empty">The presses are warming. Nothing has yet been set in type.</p>{% endif %}
+<h2 class="rubric">Recent</h2>
+{% if recent %}{{ ledger(recent) }}{% else %}<p class="empty">Nothing here yet.</p>{% endif %}
 {% endblock %}

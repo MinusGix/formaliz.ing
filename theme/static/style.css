@@ -1,5 +1,5 @@
 /* ─────────────────────────────────────────────────────────────
-   formaliz.ing: a Victorian journal, printed on an iron press.
+   formaliz.ing: theme stylesheet.
    ───────────────────────────────────────────────────────────── */
 
 /* ── Faces (self-hosted; see scripts/fonts.sh and fonts/OFL-*.txt) ── */
@@ -23,9 +23,8 @@
   --brass: #8a6a2e;
   --verdigris: #3d6a5c;
   --code-bg: #eadfc6;
-  --plate: #e2d3b0;
   --selection: #dcc48f;
-  --grain-opacity: 0.35;
+  --grain-opacity: 0.6;
 
   --serif: "EB Garamond", "Garamond", "Iowan Old Style", Georgia, serif;
   --fell: "IM Fell English", "EB Garamond", Georgia, serif;
@@ -36,7 +35,7 @@
   color-scheme: light;
 }
 
-/* Gaslight. */
+/* Dark. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --paper: #16140f;
@@ -49,9 +48,8 @@
     --brass: #c9a45c;
     --verdigris: #83b6a4;
     --code-bg: #201c15;
-    --plate: #2a2419;
     --selection: #5a4a2a;
-    --grain-opacity: 0.18;
+    --grain-opacity: 0.35;
     color-scheme: dark;
   }
 }
@@ -66,9 +64,8 @@
   --brass: #c9a45c;
   --verdigris: #83b6a4;
   --code-bg: #201c15;
-  --plate: #2a2419;
   --selection: #5a4a2a;
-  --grain-opacity: 0.18;
+  --grain-opacity: 0.35;
   color-scheme: dark;
 }
 
@@ -135,30 +132,6 @@ a:hover { color: var(--accent); text-decoration-color: var(--accent); }
 
 .masthead { text-align: center; margin-bottom: 2.5rem; }
 
-/* Thick-over-thin rule, as on a newspaper's front page. */
-.rule-heavy {
-  height: 6px;
-  border-top: 3px solid var(--rule);
-  border-bottom: 1px solid var(--rule);
-}
-.rule-heavy.flip {
-  border-top-width: 1px;
-  border-bottom-width: 3px;
-}
-
-.masthead-meta {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.3rem 0.1rem;
-  border-bottom: 1px solid var(--rule);
-  font-size: 0.85rem;
-  letter-spacing: 0.1em;
-  font-variant-caps: all-small-caps;
-  font-variant-numeric: lining-nums;
-  color: var(--ink-soft);
-}
-
 .masthead-title {
   margin: 1.1rem 0 0.2rem;
   font-family: var(--fell-sc);
@@ -199,47 +172,15 @@ a:hover { color: var(--accent); text-decoration-color: var(--accent); }
 
 .entry-head, .section-head { text-align: center; margin-bottom: 2rem; }
 
-/* A riveted brass maker's plate. */
-.plate {
-  display: inline-flex;
-  gap: 0.9em;
-  padding: 0.3em 1.5em;
-  border: 1px solid var(--brass);
-  outline: 1px solid color-mix(in srgb, var(--brass) 45%, transparent);
-  outline-offset: 2px;
-  background-color: var(--plate);
-  background-image:
-    radial-gradient(circle at 0.55em 50%, var(--brass) 0.13em, transparent 0.17em),
-    radial-gradient(circle at calc(100% - 0.55em) 50%, var(--brass) 0.13em, transparent 0.17em);
-  font-family: var(--mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  text-decoration: none;
-  color: var(--ink-soft);
-}
-.plate:hover { color: var(--accent); }
-.plate-no { color: var(--accent); font-weight: 600; }
-
 .stamp {
-  display: inline-block;
-  margin-left: 0.6rem;
-  padding: 0.05em 0.5em;
-  border: 2px solid var(--accent);
+  display: block;
+  font-size: 0.85rem;
+  font-style: italic;
   color: var(--accent);
-  font-family: var(--mono);
-  font-size: 0.62rem;
-  font-weight: 600;
-  letter-spacing: 0.25em;
-  text-transform: uppercase;
-  transform: rotate(-4deg);
-  vertical-align: middle;
-  opacity: 0.85;
 }
 
 .entry-title, .section-title {
   margin: 0.9rem 0 0.4rem;
-  font-family: var(--fell);
   font-weight: normal;
   font-size: clamp(1.8rem, 6vw, 2.4rem);
   line-height: 1.15;
@@ -257,12 +198,8 @@ a:hover { color: var(--accent); text-decoration-color: var(--accent); }
 .epistemic {
   max-width: 30rem;
   margin: 1.2rem auto 0;
-  padding: 0.6rem 0;
-  border-top: 1px solid var(--rule);
-  border-bottom: 1px solid var(--rule);
   font-size: 0.9rem;
   font-style: italic;
-  text-align: left;
 }
 .epistemic .label {
   font-style: normal;
@@ -287,14 +224,11 @@ a:hover { color: var(--accent); text-decoration-color: var(--accent); }
 
 .toc {
   margin: 0 auto 2rem;
-  padding: 0.8rem 1.2rem 0.9rem;
-  border: 3px double var(--rule);
   max-width: 28rem;
   font-size: 0.92rem;
 }
 .toc-title {
   margin: 0 0 0.4rem;
-  text-align: center;
   font-variant: small-caps;
   letter-spacing: 0.12em;
 }
@@ -325,14 +259,9 @@ a:hover { color: var(--accent); text-decoration-color: var(--accent); }
   line-height: 1.25;
   margin: 2em 0 0.6em;
 }
-.entry-body h2 {
-  font-size: 1.35rem;
-  font-variant: small-caps;
-  letter-spacing: 0.05em;
-  text-align: center;
-}
-.entry-body h3 { font-size: 1.15rem; font-style: italic; }
-.entry-body h4 { font-size: 1rem; font-variant: small-caps; letter-spacing: 0.05em; }
+.entry-body h2 { font-size: 1.45rem; font-style: italic; }
+.entry-body h3 { font-size: 1.08rem; font-variant: small-caps; letter-spacing: 0.05em; }
+.entry-body h4 { font-size: 1rem; font-style: italic; }
 
 .anchor {
   position: absolute;
@@ -342,7 +271,6 @@ a:hover { color: var(--accent); text-decoration-color: var(--accent); }
   opacity: 0;
   transition: opacity 0.15s;
 }
-.entry-body h2 .anchor { position: static; margin-right: 0.35em; }
 :is(h2, h3, h4):hover > .anchor, .anchor:focus { opacity: 1; }
 
 .entry-body ul, .entry-body ol { padding-left: 1.5em; margin: 0 0 1em; }
@@ -360,7 +288,7 @@ blockquote {
   color: var(--ink-soft);
 }
 
-/* Section break: an asterism in place of a rule. */
+/* Section break: three spaced dots in place of a rule. */
 hr {
   border: 0;
   margin: 2em 0;
@@ -368,13 +296,9 @@ hr {
   line-height: 1;
 }
 hr::before {
-  content: "*\A*\2009*";
-  white-space: pre;
-  display: inline-block;
-  line-height: 0.5;
-  padding-top: 0.25em;
+  content: "·\2003·\2003·";
   color: var(--brass);
-  font-size: 2.1rem;
+  font-size: 1.4rem;
 }
 
 img, video { max-width: 100%; height: auto; }
@@ -563,15 +487,6 @@ a.sidenote-label { text-decoration: none; }
 .ledger { list-style: none; margin: 0; padding: 0; }
 .ledger li { margin: 0 0 0.9rem; }
 .ledger-line { display: flex; align-items: baseline; gap: 0.6rem; }
-.ledger-no {
-  flex: none;
-  min-width: 3.4rem;
-  font-family: var(--mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: var(--brass);
-}
 .ledger-title { text-decoration: none; font-size: 1.05rem; }
 .ledger-draft {
   font-family: var(--mono);
@@ -593,7 +508,7 @@ a.sidenote-label { text-decoration: none; }
   color: var(--faded);
 }
 .ledger-desc {
-  margin: 0.1rem 0 0 4rem;
+  margin: 0.1rem 0 0;
   font-size: 0.88rem;
   font-style: italic;
   color: var(--ink-soft);
@@ -601,7 +516,7 @@ a.sidenote-label { text-decoration: none; }
 @media (max-width: 30rem) {
   .ledger-line { flex-wrap: wrap; }
   .leader { display: none; }
-  .ledger time { width: 100%; padding-left: 4rem; }
+  .ledger time { width: 100%; }
 }
 
 .subject-index { columns: 2 12rem; padding: 0; list-style: none; }
@@ -641,7 +556,6 @@ a.sidenote-label { text-decoration: none; }
   color: var(--faded);
 }
 .colophon p { margin: 0.3rem 0; }
-.ornament { font-size: 1.4rem; color: var(--brass); }
 .theme-toggle {
   font: inherit;
   color: inherit;
@@ -659,7 +573,6 @@ a.sidenote-label { text-decoration: none; }
 /* A running head: the full title block is for the front page and indexes. */
 
 .masthead.compact { margin-bottom: 2rem; }
-.masthead.compact .masthead-meta,
 .masthead.compact .masthead-subtitle { display: none; }
 .masthead.compact .masthead-body {
   display: flex;
