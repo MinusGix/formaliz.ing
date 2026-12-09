@@ -24,9 +24,17 @@ jobs:
       - run: scripts/mathjax.sh
       - run: cargo test --release
       - run: cargo run --release -- build
+      # Temporarily serve Heather as the formaliz.ing front page while keeping
+      # public/main's routes and CNAME intact (revert to `path: public/main` once
+      # the main journal has entries).
+      - run: |
+          mkdir -p public/formaliz-root
+          cp -r public/main/. public/formaliz-root/
+          cp -r public/heather/. public/formaliz-root/
+          cp sites/main/static/CNAME public/formaliz-root/CNAME
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: public/main
+          path: public/formaliz-root
       - uses: actions/upload-artifact@v7
         with:
           name: heather

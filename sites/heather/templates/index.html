@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ site.title }} — {{ site.subtitle }}</title>
+<meta name="description" content="{{ site.description }}">
+<link rel="canonical" href="{{ site.base_url }}/">
+<meta property="og:site_name" content="{{ site.title }}">
+<meta property="og:title" content="{{ site.title }} — {{ site.subtitle }}">
+<meta property="og:description" content="{{ site.description }}">
+<meta property="og:url" content="{{ site.base_url }}/">
+<meta property="og:type" content="website">
+<link rel="alternate" type="application/atom+xml" title="{{ site.title }}" href="/feed.xml">
+<link rel="icon" href="/images/heather-icon.png" type="image/png">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preload" href="/theme/fonts/EBGaramond.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/theme/fonts/IMFellEnglish-Italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/heather.css?v={{ build_id }}">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="/">
+    <img src="/images/heather-icon.png" alt="">
+    <span>heather</span>
+  </a>
+  <nav class="topnav" aria-label="Primary">
+    {% for link in site.nav %}<a href="{{ link.url }}">{{ link.title }}</a>{% endfor %}
+    <button type="button" class="theme-btn" aria-label="Toggle color theme">Dark / Light</button>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="hero-plate">
+    <h1 class="sr-only">Heather</h1>
+    <svg id="heather-hero-svg" class="hero-svg" viewBox="0 0 860 325" role="img" aria-label="heather — interactive engraved botanical wordmark with live osculating arc, tangent, and turnstile proof rule"></svg>
+  </div>
+
+  <p class="hero-deck">
+    A dependently typed systems language and theorem prover—compiled directly to
+    verified x86-64 machine bytes.
+  </p>
+
+  <div class="hero-actions">
+    <a class="btn btn-primary" href="https://github.com/MinusGix/heather">View on GitHub →</a>
+    <a class="btn btn-ghost" href="#specimens">See the proofs</a>
+    <a class="btn btn-ghost" href="#trust">How trust works</a>
+  </div>
+
+  <div class="hero-meta">
+    <span>x86-64 Linux</span>
+    <span>Proof-carrying optimizer</span>
+    <span>Lean&nbsp;4-verified core <code>K0</code></span>
+  </div>
+</section>
+
+<main>
+
+  <!-- I. One Language -->
+  <section id="overview" class="chapter">
+    <div class="chapter-head">
+      <span class="rubric">I.</span>
+      <h2>One language, down to the bytes</h2>
+      <p class="chapter-lead">
+        Program, specification, optimizer rules, and machine-code proof live together—no unverified backend in between.
+      </p>
+    </div>
+
+    <div class="table-wrap">
+      <table class="compare">
+        <thead>
+          <tr>
+            <th></th>
+            <th>Systems compiler<br><span class="th-sub">(gcc / rustc)</span></th>
+            <th>Source-level verifier<br><span class="th-sub">(IR → prover)</span></th>
+            <th class="col-heather">Heather</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Contracts</th>
+            <td>Types</td>
+            <td>Types + external specs</td>
+            <td class="col-heather">Dependent types &amp; proofs in one file</td>
+          </tr>
+          <tr>
+            <th>Optimizer &amp; backend</th>
+            <td>Trusted (LLVM / GCC)</td>
+            <td>Trusted (LLVM / GCC)</td>
+            <td class="col-heather">Untrusted search, <strong>kernel-checked to x86-64 bytes</strong></td>
+          </tr>
+          <tr>
+            <th>Proof overhead</th>
+            <td>—</td>
+            <td>External</td>
+            <td class="col-heather"><strong>Zero</strong> — erased proofs emit no registers or checks</td>
+          </tr>
+          <tr>
+            <th>Existing C <code>.o</code></th>
+            <td>Linked unchecked</td>
+            <td>Axiomatized</td>
+            <td class="col-heather">Lifted from ELF bytes (checked by <code>refl</code>) &amp; audited</td>
+          </tr>
+          <tr>
+            <th>Trust anchor</th>
+            <td>Entire compiler</td>
+            <td>Prover + extractor + backend</td>
+            <td class="col-heather">Small proof checker + x86-64 model (Lean&nbsp;4-verified <code>K0</code>)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- II. Code Specimens + Visual Sketches -->
+  <section id="specimens" class="chapter">
+    <div class="chapter-head">
+      <span class="rubric">II.</span>
+      <h2>Programs and proofs together</h2>
+      <p class="chapter-lead">
+        Live repository examples, checked by CI.
+      </p>
+    </div>
+
+    <div class="specimen-tabs" role="tablist" aria-label="Code specimens">
+      <button class="tab-btn" role="tab" aria-selected="true" data-tab="memchr">Drop-in <code>memchr8</code></button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="erased">Erased proofs</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="midpoint">Midpoint overflow</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="rules">Optimizer rules</button>
+    </div>
+
+    <!-- Tab 1: memchr8 -->
+    <div id="panel-memchr" class="specimen-panel active" role="tabpanel">
+      <div class="code-card">
+        <div class="code-bar">
+          <span>examples/owned-native/dropin.hthr</span>
+          <a href="https://github.com/MinusGix/heather/blob/master/examples/owned-native/dropin.hthr">Source →</a>
+        </div>
+        <pre><span class="kw">owned fn</span> <span class="fn">memchr8</span>(s: <span class="ty">List</span>&lt;<span class="ty">u8</span>&gt;, c: <span class="ty">u8</span>, n: <span class="ty">u64</span>) <span class="op">→</span> <span class="ty">u64</span> {
+    <span class="kw">let mut</span> i: <span class="ty">u64</span> = <span class="nu">0</span>;
+    <span class="kw">while</span> i &lt; n &amp;&amp; i &lt; s.len_u64() {
+        <span class="kw">if</span> s[i] == c {
+            <span class="kw">break</span>;
+        }
+        i += <span class="nu">1</span>;
+    }
+    i
+}
+
+<span class="kw">theorem</span> <span class="fn">memchr8_none_before</span>(s: <span class="ty">List</span>&lt;<span class="ty">u8</span>&gt;, c: <span class="ty">u8</span>, n: <span class="ty">u64</span>, fits: s.len().fits(<span class="nu">64</span>),
+    j: <span class="ty">Nat</span>, before: j &lt; memchr8(s, c, n).toNat(), in_s: j &lt; s.len()):
+    s[j] ≠ c { … }
+
+<span class="kw">theorem</span> <span class="fn">memchr8_hit</span>(s: <span class="ty">List</span>&lt;<span class="ty">u8</span>&gt;, c: <span class="ty">u8</span>, n: <span class="ty">u64</span>, fits: s.len().fits(<span class="nu">64</span>),
+    stopped: memchr8(s, c, n) &lt; n, in_s: memchr8(s, c, n).toNat() &lt; s.len()):
+    s[memchr8(s, c, n)] = c { … }</pre>
+      </div>
+      <div class="sketch-side">
+        <div class="sketch-card">
+          <div class="sketch-head">
+            <button type="button" class="call-chip" id="memchr-call" title="Click to cycle target byte">
+              memchr8("heather", <span class="chip-arg">'t'</span>, 8)
+            </button>
+            <div class="sketch-nav">
+              <div class="step-dots" id="dots-memchr" role="group" aria-label="Animation steps"></div>
+              <button type="button" class="replay-btn" id="replay-memchr" aria-label="Replay animation" title="Replay">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8a5.5 5.5 0 1 0 1.4-3.7L2.5 5.8"/><path d="M2.5 2.5v3.3h3.3"/></svg>
+              </button>
+            </div>
+          </div>
+          <svg id="sketch-memchr" class="sketch-svg" viewBox="0 0 380 198" role="img" aria-label="Animated memchr8 scan showing memchr8_none_before and memchr8_hit"></svg>
+          <p class="sketch-caption" id="memchr-status">Waiting to scan…</p>
+        </div>
+        <p class="specimen-blurb">
+          Compiles to certified System&nbsp;V assembly behind libc’s <code>memchr</code>;
+          loop termination is inferred automatically.
+        </p>
+      </div>
+    </div>
+
+    <!-- Tab 2: erased proofs (checked vs unchecked comparison) -->
+    <div id="panel-erased" class="specimen-panel" role="tabpanel">
+      <div class="code-card">
+        <div class="code-bar">
+          <span>examples/owned-native/erased.hthr</span>
+          <a href="https://github.com/MinusGix/heather/blob/master/examples/owned-native/erased.hthr">Source →</a>
+        </div>
+        <pre><span class="cm">// Runtime-checked read: no proof parameter, so compiled code</span>
+<span class="cm">// must test `i &lt; xs.len()` at run time.</span>
+<span class="kw">owned fn</span> <span class="fn">get_checked</span>(xs: <span class="ty">List</span>&lt;<span class="ty">u64</span>&gt;, i: <span class="ty">u64</span>) <span class="op">→</span> <span class="ty">u64</span> {
+    <span class="kw">if</span> i &lt; xs.len_u64() {
+        xs[i]
+    } <span class="kw">else</span> {
+        <span class="nu">0</span>
+    }
+}
+
+<span class="cm">// `xs[i]` requires a proof that `i` is in bounds; Heather automatically</span>
+<span class="cm">// finds `h` in scope and erases it at compile time (zero registers, no branch).</span>
+<span class="kw">owned fn</span> <span class="fn">get_unchecked</span>(xs: <span class="ty">List</span>&lt;<span class="ty">u64</span>&gt;, i: <span class="ty">u64</span>, h: i.toNat() &lt; xs.len()) <span class="op">→</span> <span class="ty">u64</span> {
+    xs[i]
+}</pre>
+      </div>
+      <div class="sketch-side">
+        <div class="sketch-card">
+          <div class="sketch-head">
+            <span class="sketch-label">Runtime check vs. erased proof</span>
+            <div class="sketch-nav">
+              <div class="step-dots" id="dots-erased" role="group" aria-label="Animation steps"></div>
+              <button type="button" class="replay-btn" id="replay-erased" aria-label="Replay animation" title="Replay">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8a5.5 5.5 0 1 0 1.4-3.7L2.5 5.8"/><path d="M2.5 2.5v3.3h3.3"/></svg>
+              </button>
+            </div>
+          </div>
+          <svg id="sketch-erased" class="sketch-svg" viewBox="0 0 380 212" role="img" aria-label="Comparison between get_checked runtime bounds branch and get_unchecked bare load after proof erasure"></svg>
+          <p class="sketch-caption" id="erased-status">Comparing <code>get_checked</code> with <code>get_unchecked</code>.</p>
+        </div>
+        <p class="specimen-blurb">
+          <code>xs[i]</code> locates <code>h</code> automatically; compiled code drops
+          <code>h</code>, <code>cmp</code>, and the branch, emitting a bare load.
+        </p>
+      </div>
+    </div>
+
+    <!-- Tab 3: midpoint overflow -->
+    <div id="panel-midpoint" class="specimen-panel" role="tabpanel">
+      <div class="code-card">
+        <div class="code-bar">
+          <span>examples/binary-search/search.hthr</span>
+          <a href="https://github.com/MinusGix/heather/blob/master/examples/binary-search/search.hthr">Source →</a>
+        </div>
+        <pre><span class="cm">// The safe midpoint `lo + (hi - lo) / 2` always stays in `[lo, hi)`.</span>
+<span class="kw">theorem</span> <span class="fn">midpoint_in_range</span>(lo, hi: <span class="ty">u64</span>, h: lo &lt; hi):
+    lo &lt;= lo + (hi - lo) / <span class="nu">2</span> ∧ lo + (hi - lo) / <span class="nu">2</span> &lt; hi {
+    ⟨<span class="kw">bv_omega</span>, <span class="kw">bv_omega</span>⟩
+}
+
+<span class="cm">// The naive `(lo + hi) / 2` can overflow and wrap below `lo`</span>
+<span class="cm">// (the bug Joshua Bloch found in the JDK's binary search in 2006).</span>
+<span class="kw">theorem</span> <span class="fn">naive_midpoint_escapes</span>():
+    ∃ lo: <span class="ty">u64</span>, ∃ hi: <span class="ty">u64</span>, lo &lt; hi ∧ (lo + hi) / <span class="nu">2</span> &lt; lo {
+    <span class="kw">let</span> max: <span class="ty">u64</span> = <span class="ty">BitVec</span>::max_value();
+    <span class="kw">let</span> half: <span class="ty">u64</span> = max / <span class="nu">2</span> + <span class="nu">1</span>;
+    ⟨half, ⟨half + <span class="nu">1</span>, ⟨<span class="kw">bv_omega</span>, <span class="kw">bv_omega</span>⟩⟩⟩
+}</pre>
+      </div>
+      <div class="sketch-side">
+        <div class="sketch-card">
+          <div class="sketch-head">
+            <span class="sketch-label">Naive vs. safe on <code>u64</code></span>
+            <div class="sketch-nav">
+              <div class="step-dots" id="dots-midpoint" role="group" aria-label="Animation steps"></div>
+              <button type="button" class="replay-btn" id="replay-midpoint" aria-label="Replay animation" title="Replay">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8a5.5 5.5 0 1 0 1.4-3.7L2.5 5.8"/><path d="M2.5 2.5v3.3h3.3"/></svg>
+              </button>
+            </div>
+          </div>
+          <svg id="sketch-midpoint" class="sketch-svg" viewBox="0 0 380 226" role="img" aria-label="Side-by-side 64-bit tracks showing naive midpoint wrapping to 0 while safe midpoint stays in bounds, both certified by bv_omega"></svg>
+          <p class="sketch-caption" id="midpoint-status">Both formulas checked on 64-bit unsigned words.</p>
+        </div>
+        <p class="specimen-blurb">
+          <code>bv_omega</code> proves the safe formula stays in <code>[lo, hi)</code> and
+          certifies the exact overflow witness for the naive one.
+        </p>
+      </div>
+    </div>
+
+    <!-- Tab 4: optimizer rules -->
+    <div id="panel-rules" class="specimen-panel" role="tabpanel">
+      <div class="code-card">
+        <div class="code-bar">
+          <span>examples/x86-native/own_rule.hthr</span>
+          <a href="https://github.com/MinusGix/heather/blob/master/examples/x86-native/own_rule.hthr">Source →</a>
+        </div>
+        <pre><span class="cm">// `BitVec(w)` is parametric in bit width (`u8`, `u16`, `u32`, `u64`, …),</span>
+<span class="cm">// so this single theorem automatically generalizes across every word size.</span>
+<span class="kw">rule theorem</span> <span class="fn">sub_self</span>({w: <span class="ty">Nat</span>}, a: <span class="ty">BitVec</span>(w)): a - a = <span class="nu">0</span> { <span class="kw">ring</span> }
+
+<span class="kw">runtime fn</span> <span class="fn">first_and_nothing</span>(s: <span class="ty">List</span>&lt;<span class="ty">u8</span>&gt;, n: <span class="ty">u64</span>) <span class="op">→</span> <span class="ty">u64</span> {
+    <span class="kw">if</span> h: <span class="nu">0</span> &lt; n {
+        s.byte_within(n, <span class="nu">0</span>).zero_extend(<span class="nu">56</span>) + (n - n)
+    } <span class="kw">else</span> {
+        <span class="nu">0</span>
+    }
+}</pre>
+      </div>
+      <div class="sketch-side">
+        <div class="sketch-card">
+          <div class="sketch-head">
+            <span class="sketch-label">Verified rewrite trace</span>
+            <div class="sketch-nav">
+              <div class="step-dots" id="dots-optimizer" role="group" aria-label="Animation steps"></div>
+              <button type="button" class="replay-btn" id="replay-optimizer" aria-label="Replay animation" title="Replay">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8a5.5 5.5 0 1 0 1.4-3.7L2.5 5.8"/><path d="M2.5 2.5v3.3h3.3"/></svg>
+              </button>
+            </div>
+          </div>
+          <svg id="sketch-optimizer" class="sketch-svg" viewBox="0 0 380 176" role="img" aria-label="Step-by-step graphical rewrite of s[0] + (n - n) crossing out replaced subtrees and collapsing to s[0]"></svg>
+          <div class="opt-log" id="opt-log"></div>
+        </div>
+        <p class="specimen-blurb">
+          Each rewrite is justified by the rule’s own proof—a bad search can miss
+          an optimization, never miscompile code.
+        </p>
+      </div>
+    </div>
+
+    <div class="artifact-strip">
+      <div class="artifact-item">
+        <strong><a href="https://github.com/MinusGix/heather/blob/master/examples/owned-native/crc.hthr">Drop-in CRC-32</a></strong>
+        Stack lookup table proved equal to bitwise CRC-32 behind zlib’s ABI.
+      </div>
+      <div class="artifact-item">
+        <strong><a href="https://github.com/MinusGix/heather/blob/master/lib/std/data/swiss_table.hthr">64-bit SWAR SwissTable</a></strong>
+        8-way probing with hardware <code>TZCNT</code> and triangular-probe bijection.
+      </div>
+      <div class="artifact-item">
+        <strong><a href="https://github.com/MinusGix/heather/blob/master/examples/owned-native/fresh.hthr">Arena Linux ELFs</a></strong>
+        Zero-libc static binaries with dynamic arena allocation and syscall proofs.
+      </div>
+      <div class="artifact-item">
+        <strong><a href="https://github.com/MinusGix/heather/tree/master/lib/native/crypto">SHA-256 &amp; Self-Lexer</a></strong>
+        FIPS&nbsp;180-4 proved hashes and Heather’s own scanner linked into Rust.
+      </div>
+    </div>
+  </section>
+
+  <!-- III. Mathematics -->
+  <section id="math" class="chapter">
+    <div class="chapter-head">
+      <span class="rubric">III.</span>
+      <h2>Mathematics in the same kernel</h2>
+      <p class="chapter-lead">
+        A small, growing library of constructive analysis, floating-point arithmetic, and algebra—checked with zero axioms.
+      </p>
+    </div>
+
+    <div class="specimen-panel active math-panel">
+      <div class="code-card">
+        <div class="code-bar">
+          <span>lib/std/analysis/real/</span>
+          <a href="https://github.com/MinusGix/heather/tree/master/lib/std/analysis/real">Source →</a>
+        </div>
+        <pre><span class="cm">// Every Cauchy sequence of reals converges—no choice axiom;</span>
+<span class="cm">// the limit computes by diagonalizing along the modulus.</span>
+<span class="kw">theorem</span> <span class="fn">CReal::cauchy_complete</span>(xs: <span class="ty">Nat</span> <span class="op">→</span> <span class="ty">CReal</span>, hc: <span class="ty">CauchySeq</span>(xs)):
+    ∃ l: <span class="ty">CReal</span>, <span class="ty">Converges</span>(xs, l) { … }
+
+<span class="cm">// exp is its own uniform derivative on every bounded domain.</span>
+<span class="kw">theorem</span> <span class="fn">CReal::exp_deriv</span>(D: <span class="ty">CReal</span> <span class="op">→</span> <span class="ty">Type</span>, B: <span class="ty">CReal</span>,
+    hb: <span class="ty">BoundedOn</span>(D, <span class="op">λ</span> (x: <span class="ty">CReal</span>) <span class="op">=&gt;</span> <span class="ty">CReal</span>::exp(x), B)):
+    <span class="ty">DerivOn</span>(D, <span class="op">λ</span> (x: <span class="ty">CReal</span>) <span class="op">=&gt;</span> <span class="ty">CReal</span>::exp(x),
+               <span class="op">λ</span> (x: <span class="ty">CReal</span>) <span class="op">=&gt;</span> <span class="ty">CReal</span>::exp(x)) { … }
+
+<span class="cm">// exp and log are inverses on positive reals; log turns products into sums.</span>
+<span class="kw">theorem</span> <span class="fn">CReal::exp_log</span>(<span class="kw">self</span> x: <span class="ty">CReal</span>, h: <span class="nu">0</span> &lt; x):
+    <span class="ty">CReal</span>::exp(x.log(h := h)) ≈ x { … }
+
+<span class="kw">theorem</span> <span class="fn">CReal::log_mul</span>({x, y: <span class="ty">CReal</span>}, hx: <span class="nu">0</span> &lt; x, hy: <span class="nu">0</span> &lt; y):
+    (x * y).log(h := <span class="ty">CReal</span>::mul_pos(hx, hy)) ≈
+        x.log(h := hx) + y.log(h := hy) { … }</pre>
+      </div>
+
+      <div class="sketch-side">
+        <div class="sketch-card">
+          <div class="sketch-head">
+            <span class="sketch-label">Constructive <code>exp</code> &amp; <code>log</code></span>
+            <div class="sketch-nav">
+              <div class="step-dots" id="dots-math" role="group" aria-label="Animation steps"></div>
+              <button type="button" class="replay-btn" id="replay-math" aria-label="Replay animation" title="Replay">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8a5.5 5.5 0 1 0 1.4-3.7L2.5 5.8"/><path d="M2.5 2.5v3.3h3.3"/></svg>
+              </button>
+            </div>
+          </div>
+          <svg id="sketch-math" class="sketch-svg" viewBox="0 0 380 220" role="img" aria-label="Plot of exp(x) and log(x) showing rational Cauchy bounds, unit subtangent for exp' = exp, and reflection across y = x"></svg>
+          <p class="sketch-caption" id="math-status">Constructive reals carry explicit 2⁻ᵏ rational approximations.</p>
+        </div>
+        <p class="specimen-blurb">
+          No classical axioms: Cauchy limits, derivatives, and elementary functions
+          carry explicit rational witnesses and compute.
+        </p>
+      </div>
+    </div>
+
+    <div class="artifact-strip math-strip">
+      <div class="artifact-item">
+        <strong><a href="https://github.com/MinusGix/heather/blob/master/lib/std/num/float/eft.hthr">Sterbenz’s Lemma &amp; EFTs</a></strong>
+        Exact subtraction for nearby floats (<code>y/2 ≤ x ≤ 2y</code>) in every rounding mode, TwoSum, and P3109.
+      </div>
+      <div class="artifact-item">
+        <strong><a href="https://github.com/MinusGix/heather/blob/master/lib/std/algebra/hurwitz.hthr">Hurwitz Power Series</a></strong>
+        Formal differentiation, Leibniz rule, <code>exp(a+b) = exp(a)·exp(b)</code>, and <code>sin² + cos² = 1</code> via <code>d = 0</code>.
+      </div>
+      <div class="artifact-item">
+        <strong><a href="https://github.com/MinusGix/heather/blob/master/lib/std/locale/real_point.hthr">Localic Reals &amp; Fixpoints</a></strong>
+        Pointfree formal topology for the real line, Galois connections, and predicative Kleene fixpoints.
+      </div>
+    </div>
+  </section>
+
+  <!-- IV. Lifting & Auditing C -->
+  <section id="lifting" class="chapter">
+    <div class="chapter-head">
+      <span class="rubric">IV.</span>
+      <h2>Meeting existing C binaries honestly</h2>
+      <p class="chapter-lead">
+        Lift compiled GCC&nbsp;<code>-O2</code> objects by <code>refl</code> and prove them equivalent to Heather specs.
+      </p>
+    </div>
+
+    <div class="lift-grid">
+      <div class="code-card">
+        <div class="code-bar">
+          <span>C compiled with gcc -O2</span>
+          <a href="https://github.com/MinusGix/heather/blob/master/crates/cli/tests/fixtures/lift_obj/audit.c">audit.c →</a>
+        </div>
+        <pre><span class="ty">size_t</span> <span class="fn">first_index</span>(<span class="kw">const</span> <span class="ty">uint8_t</span> *p, <span class="ty">size_t</span> n, <span class="ty">uint8_t</span> c) {
+    <span class="ty">size_t</span> i = <span class="nu">0</span>;
+    <span class="kw">while</span> (i &lt; n &amp;&amp; p[i] != c) i++;
+    <span class="kw">return</span> i;
+}
+
+<span class="ty">size_t</span> <span class="fn">k_strlen</span>(<span class="kw">const</span> <span class="ty">char</span> *s) {
+    <span class="kw">const</span> <span class="ty">char</span> *p = s;
+    <span class="kw">while</span> (*p) p++;
+    <span class="kw">return</span> p - s;
+}</pre>
+      </div>
+
+      <div class="code-card">
+        <div class="code-bar">
+          <span>Lifted &amp; proved equivalent in Heather</span>
+          <a href="https://github.com/MinusGix/heather/blob/master/crates/cli/tests/fixtures/lift_obj/c_strlen_mode1.hthr">c_strlen_mode1.hthr →</a>
+        </div>
+        <pre><span class="cm">// `heather lift-obj` checks lifted x86-64 bytes by `refl`;</span>
+<span class="cm">// `c_strlen_refines` ties GCC's loop to `memchr8(xs, 0, len)`.</span>
+<span class="kw">theorem</span> <span class="fn">c_strlen_refines</span>&lt;M&gt;(…):
+    c_strlen_site&lt;M&gt;(…).Returns(stack, <span class="nu">0</span>,
+      <span class="op">λ</span> _ s <span class="op">=&gt;</span> c_strlen_pre(data, xs, s),
+      <span class="op">λ</span> _ s t <span class="op">=&gt;</span>
+        read_gpr(Rax, t.gprs) = memchr8(xs, <span class="nu">0</span>, …)
+        ∧ callee_kept(s.gprs, t.gprs)
+        ∧ t.memory = s.memory) { … }</pre>
+      </div>
+    </div>
+
+    <div class="refusal-box">
+      <strong>Mismatches fail closed:</strong> mutating <code>k_strlen</code> to stop at <code>'\n'</code>
+      or dropping the last byte of <code>first_index</code> makes the kernel refuse the proof.
+      <code>heather audit-obj</code> separates <em>Proved</em>, <em>Lifted (bytes only)</em>, and <em>Gray</em>
+      unmodeled opcodes explicitly.
+    </div>
+  </section>
+
+  <!-- V. Trust -->
+  <section id="trust" class="chapter">
+    <div class="chapter-head">
+      <span class="rubric">V.</span>
+      <h2>How Heather earns your trust</h2>
+      <p class="chapter-lead">
+        Untrusted search, small checked boundaries, and independent verification roots.
+      </p>
+    </div>
+
+    <div class="pillars">
+      <div class="pillar">
+        <span class="pillar-num">01.</span>
+        <h3>Untrusted search, checked boundary</h3>
+        <p>
+          Elaboration, tactics, solvers, optimizer search, and <code>.o</code> lifting are all untrusted.
+          Every claim passes the proof checker; <code>--deny-axioms</code> forbids hidden axioms.
+        </p>
+      </div>
+      <div class="pillar">
+        <span class="pillar-num">02.</span>
+        <h3>Independent roots: <code>K0</code>, Lean&nbsp;4 &amp; <code>K0.5</code></h3>
+        <p>
+          A tiny <code>#![forbid(unsafe_code)]</code> core checker <code>K0</code> has a Lean&nbsp;4 twin
+          (<code>k0_lean</code>) proved sound and consistent with zero axioms, plus a self-checking
+          bare-metal ELF64 <code>K0.5</code>—with full Lean&nbsp;4 export/import underway.
+        </p>
+      </div>
+      <div class="pillar">
+        <span class="pillar-num">03.</span>
+        <h3>Grounded machine model</h3>
+        <p>
+          120+ x86-64 forms differentially tested against GNU <code>as</code> and live silicon,
+          drop-in objects tested in C harnesses, and frank TCB boundaries on every audit.
+        </p>
+      </div>
+    </div>
+
+    <p class="trust-ledger-note">
+      Full TCB ledger and open gaps:
+      <a href="https://github.com/MinusGix/heather/blob/master/docs/how-heather-earns-trust.md">How Heather Earns Your Trust</a>
+      ·
+      <a href="https://github.com/MinusGix/heather/blob/master/docs/kernel/trust-and-bootstrap-status.md">Trust &amp; Bootstrap Status</a>.
+    </p>
+  </section>
+
+  <!-- VI. Trying & Reading Index -->
+  <section id="reading" class="chapter">
+    <div class="chapter-head">
+      <span class="rubric">VI.</span>
+      <h2>Trying Heather &amp; further reading</h2>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <div class="code-card">
+          <div class="code-bar">
+            <span>Quickstart (x86-64 Linux)</span>
+            <span>sh</span>
+          </div>
+          <pre>cargo build --release -p heather-cli
+
+<span class="cm"># Typecheck a verified drop-in module</span>
+target/release/heather check --cache \
+    examples/owned-native/dropin.hthr
+
+<span class="cm"># Emit certified System V assembly to link from C</span>
+target/release/heather compile-owned \
+    examples/owned-native/dropin.hthr memchr8 --asm memchr8.s
+
+<span class="cm"># Export to the independent core K0 and check strictly</span>
+target/release/heather export-k0 --check --strict \
+    lib/std/nat.hthr</pre>
+        </div>
+      </div>
+
+      <div>
+        <ul class="toc-list">
+          <li>
+            <a class="toc-row" href="https://github.com/MinusGix/heather/blob/master/PRINCIPLES.md">
+              <span class="toc-name">Principles</span>
+              <span class="toc-dots" aria-hidden="true"></span>
+              <span class="toc-kind">manifesto</span>
+            </a>
+            <p class="toc-desc">One language to bytes, proof-carrying optimization, minimal kernel.</p>
+          </li>
+          <li>
+            <a class="toc-row" href="https://github.com/MinusGix/heather/blob/master/docs/how-heather-earns-trust.md">
+              <span class="toc-name">How Heather Earns Your Trust</span>
+              <span class="toc-dots" aria-hidden="true"></span>
+              <span class="toc-kind">assurance</span>
+            </a>
+            <p class="toc-desc">Trust boundaries, K0 + Lean 4 + K0.5, ISA grounding, and open gaps.</p>
+          </li>
+          <li>
+            <a class="toc-row" href="https://github.com/MinusGix/heather/blob/master/docs/research-tree-map.md">
+              <span class="toc-name">Research-Tree &amp; Capability Map</span>
+              <span class="toc-dots" aria-hidden="true"></span>
+              <span class="toc-kind">living map</span>
+            </a>
+            <p class="toc-desc">What works today across native compilation, drop-in .o, and tactics.</p>
+          </li>
+          <li>
+            <a class="toc-row" href="https://github.com/MinusGix/heather/blob/master/docs/proof-guide.md">
+              <span class="toc-name">Proof Guide</span>
+              <span class="toc-dots" aria-hidden="true"></span>
+              <span class="toc-kind">reference</span>
+            </a>
+            <p class="toc-desc">Surface syntax, tactics, proven indexing, and proof patterns.</p>
+          </li>
+          <li>
+            <a class="toc-row" href="/log/">
+              <span class="toc-name">Development Log</span>
+              <span class="toc-dots" aria-hidden="true"></span>
+              <span class="toc-kind">notes</span>
+            </a>
+            <p class="toc-desc">Dispatches on Heather’s compiler, type theory, and verification work.</p>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="colophon">
+  <img class="colophon-mark" src="/images/heather-icon.png" alt="">
+  <div class="colophon-links">
+    <a href="https://github.com/MinusGix/heather">GitHub</a>
+    <a href="/log/">Log</a>
+    <a href="/feed.xml">Atom feed</a>
+    <a href="https://formaliz.ing/">formaliz.ing</a>
+  </div>
+</footer>
+
+<script defer src="/heather-vine.js?v={{ build_id }}"></script>
+{% if live_reload %}
+<script>
+(function () {
+  var seen = null;
+  setInterval(function () {
+    fetch("/__livereload").then(function (r) { return r.text(); }).then(function (g) {
+      if (seen === null) seen = g; else if (g !== seen) location.reload();
+    }).catch(function () {});
+  }, 700);
+})();
+</script>
+{% endif %}
+</body>
+</html>

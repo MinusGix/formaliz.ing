@@ -1,13 +1,17 @@
 title = "Heather"
-subtitle = "A Dependently-Typed Programming Language"
-description = "Heather, a dependently-typed programming language."
+subtitle = "A dependently typed systems language and theorem prover"
+description = "Heather is a dependently typed systems programming language and theorem prover that compiles directly to verified x86-64 machine code."
 base_url = "https://heather.formaliz.ing"
 author = "MinusGix"
 established = 2026
 body_class = "heather"
 
 nav = [
+  { title = "Code", url = "/#specimens" },
+  { title = "Math", url = "/#math" },
+  { title = "Trust", url = "/#trust" },
   { title = "Log", url = "/log/" },
+  { title = "GitHub", url = "https://github.com/MinusGix/heather" },
   { title = "formaliz.ing", url = "https://formaliz.ing/" },
 ]
 

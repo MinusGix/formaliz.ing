@@ -102,7 +102,23 @@ pub fn build(root: &Path, site: &str, out: &Path, opts: &BuildOptions) -> Result
     let today = Local::now().date_naive();
     let entry_count: usize = content.sections.iter().map(|s| s.pages.len()).sum();
     let mut env = Environment::new();
-    env.set_loader(minijinja::path_loader(theme.join("templates")));
+    let site_templates = site_dir.join("templates");
+    let theme_templates = theme.join("templates");
+    env.set_loader(move |name| {
+        let local = site_templates.join(name);
+        if local.is_file() {
+            return Ok(Some(fs::read_to_string(&local).map_err(|e| {
+                minijinja::Error::new(minijinja::ErrorKind::InvalidOperation, e.to_string())
+            })?));
+        }
+        let shared = theme_templates.join(name);
+        if shared.is_file() {
+            return Ok(Some(fs::read_to_string(&shared).map_err(|e| {
+                minijinja::Error::new(minijinja::ErrorKind::InvalidOperation, e.to_string())
+            })?));
+        }
+        Ok(None)
+    });
     env.add_filter("roman", roman);
     env.add_global("site", Value::from_serialize(&config));
     env.add_global(
