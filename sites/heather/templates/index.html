@@ -54,33 +54,33 @@
         <tbody>
           <tr>
             <th>Contracts</th>
-            <td>Types</td>
-            <td>Types + external specs</td>
-            <td class="col-heather">Dependent types &amp; proofs in one file</td>
+            <td data-label="Compiler">Types</td>
+            <td data-label="Verifier">Types + external specs</td>
+            <td class="col-heather" data-label="Heather">Dependent types &amp; proofs in one file</td>
           </tr>
           <tr>
             <th>Optimizer &amp; backend</th>
-            <td>Trusted (LLVM / GCC)</td>
-            <td>Trusted (LLVM / GCC)</td>
-            <td class="col-heather">Untrusted search, <strong class="pen">kernel-checked to x86-64 bytes</strong></td>
+            <td data-label="Compiler">Trusted (LLVM / GCC)</td>
+            <td data-label="Verifier">Trusted (LLVM / GCC)</td>
+            <td class="col-heather" data-label="Heather">Untrusted search, <strong class="pen">kernel-checked to x86-64 bytes</strong></td>
           </tr>
           <tr>
             <th>Proof overhead</th>
-            <td>—</td>
-            <td>External</td>
-            <td class="col-heather"><strong class="pen">Zero</strong> — erased proofs emit no registers or checks</td>
+            <td data-label="Compiler">—</td>
+            <td data-label="Verifier">External</td>
+            <td class="col-heather" data-label="Heather"><strong class="pen">Zero</strong> — erased proofs emit no registers or checks</td>
           </tr>
           <tr>
             <th>Existing C <code>.o</code></th>
-            <td>Linked unchecked</td>
-            <td>Axiomatized</td>
-            <td class="col-heather">Lifted from ELF bytes (checked by <code>refl</code>) &amp; audited</td>
+            <td data-label="Compiler">Linked unchecked</td>
+            <td data-label="Verifier">Axiomatized</td>
+            <td class="col-heather" data-label="Heather">Lifted from ELF bytes (checked by <code>refl</code>) &amp; audited</td>
           </tr>
           <tr>
             <th>Trust anchor</th>
-            <td>Entire compiler</td>
-            <td>Prover + extractor + backend</td>
-            <td class="col-heather">Small proof checker + x86-64 model (Lean&nbsp;4-verified <code>K0</code>)</td>
+            <td data-label="Compiler">Entire compiler</td>
+            <td data-label="Verifier">Prover + extractor + backend</td>
+            <td class="col-heather" data-label="Heather">Small proof checker + x86-64 model (Lean&nbsp;4-verified <code>K0</code>)</td>
           </tr>
         </tbody>
       </table>

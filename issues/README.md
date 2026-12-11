@@ -15,3 +15,4 @@ Finished issues keep their file, with status `done` and a note on what was actua
 | 007 | [Admonitions](007-admonitions.md) | open |
 | 008 | [Build-time link checking](008-link-checking.md) | open |
 | 009 | [Print stylesheet](009-print-stylesheet.md) | open |
+| 010 | [Data-driven comparison figures](010-data-driven-comparisons.md) | open |

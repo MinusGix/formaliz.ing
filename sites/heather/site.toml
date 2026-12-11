@@ -1,7 +1,9 @@
 title = "Heather"
 subtitle = "A dependently typed systems language and theorem prover"
 description = "Heather is a dependently typed systems programming language and theorem prover that compiles directly to verified x86-64 machine code."
-base_url = "https://heather.formaliz.ing"
+# Heather is served as the formaliz.ing front page for now (see deploy.yml), and
+# heather.formaliz.ing is not live. Change this back when it is.
+base_url = "https://formaliz.ing"
 author = "MinusGix"
 established = 2026
 body_class = "heather"
