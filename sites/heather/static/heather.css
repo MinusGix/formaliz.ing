@@ -330,6 +330,7 @@ main {
 }
 
 .rubric {
+  font-variant: normal;
   display: inline-block;
   margin: 0 0 0.35rem;
   font-family: var(--fell);
@@ -337,6 +338,17 @@ main {
   font-size: 0.92rem;
   letter-spacing: 0.14em;
   color: var(--crimson);
+}
+
+.rubric::before, .rubric::after { content: none; }
+.rubric a { text-decoration: none; }
+
+.chapter-head h1 {
+  margin: 0;
+  font-weight: 400;
+  font-size: clamp(1.9rem, 4vw, 2.5rem);
+  line-height: 1.15;
+  text-wrap: balance;
 }
 
 .chapter-head h2 {
@@ -897,3 +909,194 @@ main {
   .wash, .pen-stroke, .sprig-stem, .sprig-leaf, .sprig-bell, .bloom-bell, .bloom-bell .bell-body, .bloom-bell .bell-line { transition: none; }
   .bloom.bloomed .bloom-halo { animation: none; }
 }
+
+/* ── Icons and marks ────────────────────────────────────────────────────── */
+
+.icon {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  fill: currentColor;
+  vertical-align: -0.14em;
+  margin-right: 0.4em;
+}
+.btn .icon { margin-right: 0.1em; }
+
+/* The bell, as a status mark: open and crimson = proved, pale bud = not yet. */
+.mark {
+  width: 0.72em;
+  height: 1.08em;
+  vertical-align: -0.24em;
+  margin-right: 0.35em;
+  overflow: visible;
+  color: var(--ink);
+}
+.mark-open { --mark-fill: var(--crimson); }
+.mark-bud {
+  color: var(--ink-muted);
+  --mark-fill: color-mix(in srgb, var(--crimson) 24%, transparent);
+  transform: scale(0.72);
+  transform-origin: 50% 20%;
+}
+
+/* ── Inner pages (log, entries, standalone pages) ───────────────────────────
+   These load the shared theme sheet first for prose, footnotes and ledgers.
+   Its colours are remapped here onto Heather's, on <body> so they win over
+   the theme's own :root values in either colour scheme. */
+
+body {
+  --paper: var(--bg);
+  --paper-deep: var(--bg-elev);
+  --code-bg: var(--bg-code);
+  --faded: var(--ink-muted);
+  --accent: var(--crimson);
+  --brass: var(--gold-num);
+  --verdigris: var(--sage);
+  --measure: 36rem;
+}
+
+.folio {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: clamp(2.6rem, 5.5vw, 4rem) 0 1.5rem;
+}
+@media (min-width: 1120px) {
+  .folio.with-margin { max-width: calc(var(--measure) + var(--gutter) + var(--margin-col)); }
+  .folio.with-margin > * { max-width: var(--measure); }
+}
+
+.page-head { margin-bottom: 2.4rem; }
+.page-head .entry-meta { margin-top: 0.7rem; }
+.page-head .stamp { display: inline; font-family: var(--fell); }
+
+.empty.in-bud { margin-top: 3rem; color: var(--ink-muted); }
+
+/* ── Comparison figures ─────────────────────────────────────────────────── */
+
+.bench {
+  position: relative;
+  margin: 2.2rem 0 2.6rem;
+  font-variant-numeric: lining-nums tabular-nums;
+  hyphens: manual;
+}
+.bench-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.2rem 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1.5px solid var(--rule-strong);
+}
+.bench-title { font-family: var(--fell); font-style: italic; font-size: 1.08rem; color: var(--crimson); }
+.bench-env { font-family: var(--mono); font-size: 0.62rem; color: var(--ink-muted); }
+
+.specimen-stamp {
+  position: absolute;
+  top: -1.15rem;
+  right: -0.5rem;
+  transform: rotate(2.5deg);
+  padding: 0.02rem 0.55rem;
+  border: 1px dashed var(--crimson);
+  border-radius: 3px;
+  background: var(--bg);
+  font-family: var(--fell);
+  font-style: italic;
+  font-size: 0.76rem;
+  color: var(--crimson);
+}
+
+.bench-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.3rem;
+  margin: 0.65rem 0 0.15rem;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+.swatch { display: inline-block; width: 1.7rem; height: 9px; margin-right: 0.45rem; vertical-align: 0.02em; }
+
+.bench-row {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 1.15fr) minmax(0, 2.5fr) 5.4rem 4.4rem;
+  gap: 0.2rem 1rem;
+  align-items: center;
+  padding: 0.62rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.bench-what { font-size: 0.9rem; line-height: 1.3; }
+.bench code { font-family: var(--mono); font-size: 0.8em; background: none; padding: 0; }
+.bench-bars { display: grid; gap: 4px; }
+
+.bar, .seg { display: block; height: 9px; width: var(--w); transition: width 1200ms cubic-bezier(0.3, 0.6, 0.2, 1); }
+.bench.pre .bar, .bench.pre .seg { width: 0; }
+
+/* Heather's measure is a brushed wash; the reference is engraver's hatching. */
+.bar-heather, .swatch-heather, .seg-proved {
+  background: var(--crimson);
+  opacity: 0.8;
+  border-radius: 2px 5px 4px 2px;
+  filter: url(#bar-wash-1);
+}
+.bench-row:nth-of-type(3n) .bar-heather { filter: url(#bar-wash-2); }
+.bench-row:nth-of-type(3n + 1) .bar-heather { filter: url(#bar-wash-3); }
+.bar-ref, .swatch-ref {
+  background: repeating-linear-gradient(-55deg, var(--ink-muted) 0 1px, transparent 1px 4.5px);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink-muted) 60%, transparent);
+}
+
+.bench-ratio { text-align: right; font-family: var(--fell); font-style: italic; font-size: 0.95rem; color: var(--sage); white-space: nowrap; }
+.bench-ratio.slower { color: var(--ink-muted); }
+.bench-nums { text-align: right; font-family: var(--mono); font-size: 0.66rem; line-height: 1.55; white-space: nowrap; }
+.bench-nums small { display: block; font-size: 1em; color: var(--ink-muted); }
+.bench-foot { margin: 0.7rem 0 0; font-size: 0.8rem; font-style: italic; color: var(--ink-soft); }
+
+@media (max-width: 34rem) {
+  .bench-row { grid-template-columns: 1fr auto auto; }
+  .bench-bars { grid-column: 1 / -1; grid-row: 2; }
+}
+
+/* How much is proved: one band per implementation. */
+.cover-row {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 1.15fr) minmax(0, 3.2fr) 4.4rem;
+  gap: 0.2rem 1rem;
+  align-items: center;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.cover-band { display: flex; gap: 2px; }
+.seg { flex: none; height: 13px; }
+.seg-tested, .swatch-tested {
+  background: repeating-linear-gradient(-55deg, var(--sage) 0 1px, transparent 1px 4.5px);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sage) 65%, transparent);
+}
+.seg-trusted, .swatch-trusted { box-shadow: inset 0 0 0 1px var(--rule-strong); border-radius: 1px; }
+.swatch-proved { background: var(--crimson); opacity: 0.8; border-radius: 2px 5px 4px 2px; filter: url(#bar-wash-1); }
+@media (max-width: 34rem) {
+  .cover-row { grid-template-columns: 1fr auto; }
+  .cover-band { grid-column: 1 / -1; grid-row: 2; }
+}
+
+.claims { margin-top: 1.4rem; font-size: 0.88rem; }
+.claim {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.2rem 1rem;
+  align-items: baseline;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.claim-head {
+  font-size: 0.74rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  border-bottom: 1.5px solid var(--rule-strong);
+}
+.claim .unproved { color: var(--ink-muted); }
+
+.entry-body .refusal-box { margin: 1.6rem 0; }
+.entry-body .toc-list { padding: 0; margin: 1.2rem 0 0; }
+.entry-body .toc-list li { margin: 0 0 0.9rem; }
+.toc-row.planned { cursor: default; }

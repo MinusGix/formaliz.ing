@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "partials/ledger.html" import ledger %}
+{% block title %}{{ section.title }} · {{ site.title }}{% endblock %}
+{% block description %}{{ section.description or site.description }}{% endblock %}
+{% block path %}{{ section.url }}{% endblock %}
+{% block main %}
+<header class="chapter-head page-head">
+  <span class="rubric">{{ site.title }}</span>
+  <h1>{{ section.title }}</h1>
+  {% if section.description %}<p class="chapter-lead">{{ section.description }}</p>{% endif %}
+</header>
+{% if section.intro %}<div class="entry-body section-intro">
+{{ section.intro|safe }}
+</div>{% endif %}
+{% if pages %}{{ ledger(pages) }}{% else %}
+<p class="empty in-bud"><svg class="mark mark-bud" aria-hidden="true"><use href="#m-bell"/></svg>Nothing here yet; the first entries are still in bud.</p>
+{% endif %}
+{% endblock %}

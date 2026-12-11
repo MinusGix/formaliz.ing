@@ -973,7 +973,7 @@
       }
     }, { threshold: 0.35 });
     io.observe(specSection);
-  } else {
+  } else if (specSection) {
     inView = true;
     steppers[activeTab].start(true);
   }
@@ -1171,7 +1171,7 @@
       }
     }, { threshold: 0.35 });
     ioMath.observe(mathSection);
-  } else {
+  } else if (mathSection) {
     mathInView = true;
     mathStepper.start(true);
   }
@@ -1405,7 +1405,23 @@
     }
   })();
 
-  /* ── 13. Keep measured overlays in step with layout ──────────────────── */
+  /* ── 13. Charts: bars grow in when their figure scrolls into view ────── */
+  (function initFigures() {
+    var figs = Array.prototype.slice.call(document.querySelectorAll(".bench"));
+    if (!figs.length || reduced || !("IntersectionObserver" in window)) return;
+    figs.forEach(function (f) { f.classList.add("pre"); });
+    var ioFig = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          e.target.classList.remove("pre");
+          ioFig.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.25 });
+    figs.forEach(function (f) { ioFig.observe(f); });
+  })();
+
+  /* ── 14. Keep measured overlays in step with layout ──────────────────── */
   var relayoutTimer = null;
   function relayout() {
     if (relayoutTimer) clearTimeout(relayoutTimer);

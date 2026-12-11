@@ -1,36 +1,9 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ site.title }} — {{ site.subtitle }}</title>
-<meta name="description" content="{{ site.description }}">
-<link rel="canonical" href="{{ site.base_url }}/">
-<meta property="og:site_name" content="{{ site.title }}">
-<meta property="og:title" content="{{ site.title }} — {{ site.subtitle }}">
-<meta property="og:description" content="{{ site.description }}">
-<meta property="og:url" content="{{ site.base_url }}/">
-<meta property="og:type" content="website">
-<link rel="alternate" type="application/atom+xml" title="{{ site.title }}" href="/feed.xml">
-<link rel="icon" href="/images/heather-icon.png" type="image/png">
-<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="preload" href="/theme/fonts/EBGaramond.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/theme/fonts/IMFellEnglish-Italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/heather.css?v={{ build_id }}">
-</head>
-<body>
-
-<header class="topbar">
-  <a class="brand" href="/">
-    <img src="/images/heather-icon.png" alt="">
-    <span>heather</span>
-  </a>
-  <nav class="topnav" aria-label="Primary">
-    {% for link in site.nav %}<a href="{{ link.url }}">{{ link.title }}</a>{% endfor %}
-    <button type="button" class="theme-btn" aria-label="Toggle color theme">Dark / Light</button>
-  </nav>
-</header>
-
+{% extends "base.html" %}
+{% block title %}{{ site.title }} — {{ site.subtitle }}{% endblock %}
+{% block og_title %}{{ site.title }} — {{ site.subtitle }}{% endblock %}
+{% block styles %}{% endblock %}
+{% block body_class %}landing{% endblock %}
+{% block page %}
 <section class="hero">
   <div class="hero-plate">
     <h1 class="sr-only">Heather</h1>
@@ -43,7 +16,7 @@
   </p>
 
   <div class="hero-actions">
-    <a class="btn btn-primary" href="https://github.com/MinusGix/heather">View on GitHub →</a>
+    <a class="btn btn-primary" href="https://github.com/MinusGix/heather"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>View on GitHub →</a>
     <a class="btn btn-ghost" href="#specimens">See the proofs</a>
     <a class="btn btn-ghost" href="#trust">How trust works</a>
   </div>
@@ -579,29 +552,4 @@ target/release/heather export-k0 --check --strict \
   </section>
 
 </main>
-
-<footer class="colophon">
-  <img class="colophon-mark" src="/images/heather-icon.png" alt="">
-  <div class="colophon-links">
-    <a href="https://github.com/MinusGix/heather">GitHub</a>
-    <a href="/log/">Log</a>
-    <a href="/feed.xml">Atom feed</a>
-    <a href="https://formaliz.ing/">formaliz.ing</a>
-  </div>
-</footer>
-
-<script defer src="/heather-vine.js?v={{ build_id }}"></script>
-{% if live_reload %}
-<script>
-(function () {
-  var seen = null;
-  setInterval(function () {
-    fetch("/__livereload").then(function (r) { return r.text(); }).then(function (g) {
-      if (seen === null) seen = g; else if (g !== seen) location.reload();
-    }).catch(function () {});
-  }, 700);
-})();
-</script>
-{% endif %}
-</body>
-</html>
+{% endblock %}

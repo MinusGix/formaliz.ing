@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ site.title }}{% endblock %}</title>
+{#- og_title defaults to the page title without the site suffix. #}
+{%- if false %}{% block og_title %}{% if page and page.title %}{{ page.title }}{% elif section %}{{ section.title }}{% elif tag %}{{ tag.title }}{% else %}{{ site.title }}{% endif %}{% endblock %}{% endif %}
+<meta name="description" content="{% block description %}{{ site.description }}{% endblock %}">
+<link rel="canonical" href="{{ site.base_url }}{% block path %}/{% endblock %}">
+<meta property="og:site_name" content="{{ site.title }}">
+<meta property="og:title" content="{{ self.og_title() }}">
+<meta property="og:description" content="{{ self.description() }}">
+<meta property="og:url" content="{{ site.base_url }}{{ self.path() }}">
+<meta property="og:type" content="{% if page and page.date %}article{% else %}website{% endif %}">
+{% if page and page.date %}<meta property="article:published_time" content="{{ page.date }}">{% endif %}
+{% if page %}{% for t in page.tags %}<meta property="article:tag" content="{{ t.title }}">
+{% endfor %}{% endif %}<meta name="twitter:card" content="summary">
+{% if site.author %}<meta name="author" content="{{ site.author }}">{% endif %}
+<link rel="alternate" type="application/atom+xml" title="{{ site.title }}" href="/feed.xml">
+<link rel="icon" href="/images/heather-icon.png" type="image/png">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preload" href="/theme/fonts/EBGaramond.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/theme/fonts/IMFellEnglish-Italic.woff2" as="font" type="font/woff2" crossorigin>
+{#- Inner pages borrow the shared theme's prose, footnote and ledger rules; heather.css
+    then re-colours them. The landing page is self-contained and skips the theme sheet. #}
+{% block styles %}<link rel="stylesheet" href="/theme/style.css?v={{ build_id }}">{% endblock %}
+<link rel="stylesheet" href="/heather.css?v={{ build_id }}">
+{% if has_math %}
+<script>
+window.MathJax = {
+  loader: { paths: { mathjax: "/theme/mathjax", fonts: "/theme/mathjax/fonts" } },
+  tex: {
+    inlineMath: [["\\(", "\\)"]],
+    displayMath: [["\\[", "\\]"]],
+    tags: "ams",
+    macros: {{ site.mathjax_macros|tojson }}
+  },
+  options: { ignoreHtmlClass: "tex2jax_ignore", processHtmlClass: "tex2jax_process" }
+};
+</script>
+<script defer src="/theme/mathjax/tex-chtml.js"></script>
+{% endif %}
+{% if has_footnotes %}<script defer src="/theme/footnotes.js?v={{ build_id }}"></script>{% endif %}
+{% block head %}{% endblock %}
+</head>
+<body class="tex2jax_ignore {% block body_class %}inner{% endblock %}">
+
+{#- Shared symbols: the GitHub mark, and the bell in the two states the site gives it
+    meaning in (open = proved, bud = not yet). #}
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-github" viewBox="0 0 16 16"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></symbol>
+  <symbol id="m-bell" viewBox="-4 -1 18 27">
+    <path d="M 0 0 Q 3 5 4 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M 4 9 C -0.5 12, -2 19, 1.5 23.5 L 4 21.3 L 6.2 24 L 8.2 21.3 L 10.6 23 C 12.5 18, 9.6 11.5, 4 9 Z" fill="var(--mark-fill, none)" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M 1.2 10.6 Q 4.2 7.6 7.2 10.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+  </symbol>
+  {#- Watercolour stroke for chart bars; three seeds so neighbouring rows differ. #}
+  {% for seed in [3, 8, 14] %}<filter id="bar-wash-{{ loop.index }}" x="-3%" y="-70%" width="106%" height="240%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.035 0.09" numOctaves="2" seed="{{ seed }}" result="warp"/>
+    <feDisplacementMap in="SourceGraphic" in2="warp" scale="5" xChannelSelector="R" yChannelSelector="G" result="shape"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.03 0.12" numOctaves="3" seed="{{ seed + 1 }}" result="slow"/>
+    <feColorMatrix in="slow" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.3 1.4" result="pool"/>
+    <feComposite in="shape" in2="pool" operator="in"/>
+  </filter>
+  {% endfor %}
+</svg>
+
+<header class="topbar">
+  <a class="brand" href="/">
+    <img src="/images/heather-icon.png" alt="">
+    <span>heather</span>
+  </a>
+  <nav class="topnav" aria-label="Primary">
+    {% for link in site.nav %}<a href="{{ link.url }}">{% if "github.com" in link.url %}<svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>{% endif %}{{ link.title }}</a>{% endfor %}
+    <button type="button" class="theme-btn" aria-label="Toggle color theme">Dark / Light</button>
+  </nav>
+</header>
+
+{% block page %}
+<main>
+<div class="folio{% if has_footnotes %} with-margin{% endif %}">
+{% block main %}{% endblock %}
+</div>
+</main>
+{% endblock %}
+
+<footer class="colophon">
+  <img class="colophon-mark" src="/images/heather-icon.png" alt="">
+  <div class="colophon-links">
+    <a href="https://github.com/MinusGix/heather"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+    <a href="/log/">Log</a>
+    <a href="/feed.xml">Atom feed</a>
+    <a href="https://formaliz.ing/">formaliz.ing</a>
+  </div>
+</footer>
+
+<script defer src="/heather-vine.js?v={{ build_id }}"></script>
+{% if live_reload %}
+<script>
+(function () {
+  var seen = null;
+  setInterval(function () {
+    fetch("/__livereload").then(function (r) { return r.text(); }).then(function (g) {
+      if (seen === null) seen = g; else if (g !== seen) location.reload();
+    }).catch(function () {});
+  }, 700);
+})();
+</script>
+{% endif %}
+</body>
+</html>
