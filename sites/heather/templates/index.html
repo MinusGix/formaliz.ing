@@ -39,7 +39,7 @@
 
   <p class="hero-deck">
     A dependently typed systems language and theorem prover—compiled directly to
-    verified x86-64 machine bytes.
+    <span class="pen">verified</span> x86-64 machine bytes.
   </p>
 
   <div class="hero-actions">
@@ -68,6 +68,7 @@
     </div>
 
     <div class="table-wrap">
+      <div class="compare-frame">
       <table class="compare">
         <thead>
           <tr>
@@ -88,13 +89,13 @@
             <th>Optimizer &amp; backend</th>
             <td>Trusted (LLVM / GCC)</td>
             <td>Trusted (LLVM / GCC)</td>
-            <td class="col-heather">Untrusted search, <strong>kernel-checked to x86-64 bytes</strong></td>
+            <td class="col-heather">Untrusted search, <strong class="pen">kernel-checked to x86-64 bytes</strong></td>
           </tr>
           <tr>
             <th>Proof overhead</th>
             <td>—</td>
             <td>External</td>
-            <td class="col-heather"><strong>Zero</strong> — erased proofs emit no registers or checks</td>
+            <td class="col-heather"><strong class="pen">Zero</strong> — erased proofs emit no registers or checks</td>
           </tr>
           <tr>
             <th>Existing C <code>.o</code></th>
@@ -110,6 +111,7 @@
           </tr>
         </tbody>
       </table>
+      </div>
     </div>
   </section>
 
@@ -301,7 +303,7 @@
         </div>
         <p class="specimen-blurb">
           Each rewrite is justified by the rule’s own proof—a bad search can miss
-          an optimization, never miscompile code.
+          an optimization, <span class="pen">never miscompile code</span>.
         </p>
       </div>
     </div>
@@ -332,7 +334,7 @@
       <span class="rubric">III.</span>
       <h2>Mathematics in the same kernel</h2>
       <p class="chapter-lead">
-        A small, growing library of constructive analysis, floating-point arithmetic, and algebra—checked with zero axioms.
+        A small, growing library of constructive analysis, floating-point arithmetic, and algebra—checked with <span class="pen">zero axioms</span>.
       </p>
     </div>
 
@@ -446,7 +448,7 @@
     </div>
 
     <div class="refusal-box">
-      <strong>Mismatches fail closed:</strong> mutating <code>k_strlen</code> to stop at <code>'\n'</code>
+      <strong>Mismatches <span class="pen">fail closed</span>:</strong> mutating <code>k_strlen</code> to stop at <code>'\n'</code>
       or dropping the last byte of <code>first_index</code> makes the kernel refuse the proof.
       <code>heather audit-obj</code> separates <em>Proved</em>, <em>Lifted (bytes only)</em>, and <em>Gray</em>
       unmodeled opcodes explicitly.

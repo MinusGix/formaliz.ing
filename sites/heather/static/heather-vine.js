@@ -24,6 +24,33 @@
     return node;
   }
 
+  var BELL_STALK = "M 0 0 Q 3 5 4 10";
+  var BELL_BODY  = "M 4 9 C -0.5 12, -2 19, 1.5 23.5 L 4 21.3 L 6.2 24 L 8.2 21.3 L 10.6 23 C 12.5 18, 9.6 11.5, 4 9 Z";
+  var BELL_CALYX = "M 1.2 10.6 Q 4.2 7.6 7.2 10.4";
+
+  // A small hanging bell: outer <g> places it, inner <g class=cls> is what CSS animates.
+  function bell(parent, x, y, deg, scale, cls, delayMs) {
+    var outer = el("g", { transform: "translate(" + x.toFixed(1) + "," + y.toFixed(1) + ") rotate(" + deg.toFixed(1) + ") scale(" + scale + ")" }, parent);
+    var inner = el("g", { class: cls, style: "--d:" + Math.round(delayMs) + "ms" }, outer);
+    el("path", { d: BELL_STALK, class: "bell-line" }, inner);
+    el("path", { d: BELL_BODY, class: "bell-body" }, inner);
+    el("path", { d: BELL_CALYX, class: "bell-line" }, inner);
+    return inner;
+  }
+
+  // Bud cluster that overhangs a sketch card; `.bloomed` opens it.
+  function attachBloom(card) {
+    var svg = el("svg", { class: "bloom", viewBox: "0 0 48 44", "aria-hidden": "true" });
+    el("circle", { class: "bloom-halo", cx: "27", cy: "22", r: "7" }, svg);
+    el("path", { class: "bloom-stem", d: "M 8 44 C 7 30, 13 17, 25 12 C 31 9.5, 38 10, 43 14" }, svg);
+    el("path", { class: "bloom-stem", d: "M 8.4 35 L 3 30 M 9.6 28 L 15.5 24.5 M 12 22.5 L 7.5 18" }, svg);
+    bell(svg, 18, 16.6, 8, 0.6, "bloom-bell", 0);
+    bell(svg, 27, 11.3, -2, 0.74, "bloom-bell", 150);
+    bell(svg, 37.5, 10.7, -14, 0.58, "bloom-bell", 300);
+    card.appendChild(svg);
+    return svg;
+  }
+
   /* ── 1. Theme toggle ─────────────────────────────────────────────────── */
   var themeBtn = document.querySelector(".theme-btn");
   if (themeBtn) {
@@ -43,6 +70,8 @@
     var timer = null;
     var paused = false;
     var dots = [];
+    var card = cfg.dotsEl && cfg.dotsEl.closest(".sketch-card");
+    var bloom = card ? attachBloom(card) : null;
 
     function rebuildDots() {
       if (!cfg.dotsEl) return;
@@ -76,6 +105,8 @@
     function paint() {
       syncDots();
       cfg.render(step);
+      // The proof closes on the last step: that is when the bud opens.
+      if (bloom) bloom.classList.toggle("bloomed", step === cfg.count() - 1);
     }
 
     function stop() {
@@ -288,7 +319,8 @@
         var bp = evalB(bs.t, sway);
         var bv = d1(bs.t, p1y, p2y, p3y);
         var near = Math.exp(-Math.pow((bs.t - currentT) / 0.11, 2));
-        var deg = (Math.atan2(bv.y, bv.x) + bs.spread) * (180 / Math.PI) + near * bs.side * 10;
+        var deg = (Math.atan2(bv.y, bv.x) + bs.spread) * (180 / Math.PI) + near * bs.side * 10 +
+          (reduced ? 0 : Math.sin(swayPhase * 2.3 + j * 1.7) * 2.4);
         var sc = bs.scale * (1 + near * 0.19);
         bellEls[j].setAttribute(
           "transform",
@@ -365,22 +397,76 @@
       driftAngle = driftDir >= 0 ? base : (Math.PI - base);
     });
 
+    // Weather: now and then a petal lets go of a bell and drifts off downwind.
+    var petals = [];
+    var petalWait = 170;
+    function stepPetals(k, sway) {
+      petalWait -= k;
+      if (petalWait <= 0 && petals.length < 2) {
+        var bs = bells[(Math.random() * bells.length) | 0];
+        var bp = evalB(bs.t, sway);
+        petals.push({
+          node: el("path", { d: "M 0 0 C 2.4 -2.2, 6 -1.6, 7.4 1 C 5 3.2, 1.8 2.6, 0 0 Z", fill: "var(--crimson)", "pointer-events": "none", opacity: "0" }, gFront),
+          x: bp.x + 3, y: bp.y + 17,
+          rot: Math.random() * 360, vr: (Math.random() - 0.5) * 2.6,
+          age: 0, life: 380 + Math.random() * 140,
+          ph: Math.random() * 6.28, sc: 0.8 + Math.random() * 0.45
+        });
+        petalWait = 280 + Math.random() * 400;
+      }
+      for (var i = petals.length - 1; i >= 0; i--) {
+        var pt = petals[i];
+        pt.age += k;
+        if (pt.age >= pt.life) {
+          gFront.removeChild(pt.node);
+          petals.splice(i, 1);
+          continue;
+        }
+        pt.x += (0.30 + 0.34 * Math.sin(pt.age * 0.021 + pt.ph)) * k;
+        pt.y += (0.30 + 0.16 * Math.sin(pt.age * 0.047 + pt.ph * 1.7)) * k;
+        pt.rot += (pt.vr + 1.6 * Math.sin(pt.age * 0.04 + pt.ph)) * k;
+        var op = Math.min(1, pt.age / 24) * Math.min(1, (pt.life - pt.age) / 110) * 0.78;
+        pt.node.setAttribute("opacity", op.toFixed(3));
+        pt.node.setAttribute("transform", "translate(" + pt.x.toFixed(1) + "," + pt.y.toFixed(1) + ") rotate(" + pt.rot.toFixed(1) + ") scale(" + pt.sc.toFixed(2) + ")");
+      }
+    }
+
     if (reduced) {
       render(0);
     } else {
-      (function loop() {
-        swayPhase += 0.011;
+      var heroVisible = true;
+      var rafId = null;
+      var lastNow = 0;
+      var frame = function (now) {
+        rafId = null;
+        // k normalises to 60 Hz so the vine moves the same on faster displays.
+        var k = lastNow ? Math.min(3, (now - lastNow) / 16.667) : 1;
+        lastNow = now;
+        swayPhase += 0.011 * k;
         lastT = currentT;
         if (hovering) {
-          currentT += (targetT - currentT) * 0.11;
+          currentT += (targetT - currentT) * Math.min(1, 0.11 * k);
         } else {
-          driftAngle += 0.0046;
+          driftAngle += 0.0046 * k;
           targetT = DRIFT_CENTER + DRIFT_AMP * Math.sin(driftAngle);
-          currentT += (targetT - currentT) * 0.08;
+          currentT += (targetT - currentT) * Math.min(1, 0.08 * k);
         }
-        render(Math.sin(swayPhase * 0.8));
-        window.requestAnimationFrame(loop);
-      })();
+        // A slow swell on top of the sway reads as passing gusts.
+        var sway = Math.sin(swayPhase * 0.8) * (0.78 + 0.22 * Math.sin(swayPhase * 0.21));
+        render(sway);
+        stepPetals(k, sway);
+        if (heroVisible) rafId = window.requestAnimationFrame(frame);
+      };
+      rafId = window.requestAnimationFrame(frame);
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(function (entries) {
+          heroVisible = entries[entries.length - 1].isIntersecting;
+          if (heroVisible && rafId === null) {
+            lastNow = 0;
+            rafId = window.requestAnimationFrame(frame);
+          }
+        }).observe(svg);
+      }
     }
   })();
 
@@ -855,6 +941,7 @@
     } else {
       steppers[id].showStatic();
     }
+    refreshPens();
   }
 
   tabs.forEach(function (t, idx) {
@@ -1088,4 +1175,249 @@
     mathInView = true;
     mathStepper.start(true);
   }
+
+  /* ── 10. Watercolour wash behind the Heather column ──────────────────── */
+  var layoutWash = function () {};
+  (function initWash() {
+    var table = document.querySelector(".compare");
+    var frame = table && table.closest(".compare-frame");
+    var head = table && table.querySelector("thead th.col-heather");
+    if (!frame || !head) return;
+
+    var wash = document.createElement("div");
+    wash.className = "wash";
+    wash.setAttribute("aria-hidden", "true");
+    frame.insertBefore(wash, table);
+    document.documentElement.classList.add("has-wash");
+
+    var lastKey = "";
+    layoutWash = function () {
+      var fr = frame.getBoundingClientRect();
+      var tr = table.getBoundingClientRect();
+      var cr = head.getBoundingClientRect();
+      if (!cr.width) return;
+      // `pad` is room for the wobbling edge; the wash stops at the table's right
+      // edge so it never adds to what the scrolling wrapper has to scroll.
+      var pad = 12;
+      var left = Math.round(cr.left - fr.left - pad - 5);
+      var top = Math.round(cr.top - fr.top - pad - 7);
+      var W = Math.round(tr.right - fr.left - left);
+      var H = Math.round(tr.bottom - cr.top + 14 + pad * 2);
+      var key = [left, top, W, H].join(",");
+      if (key === lastKey) return;
+      lastKey = key;
+      wash.style.left = left + "px";
+      wash.style.top = top + "px";
+      wash.style.width = W + "px";
+      wash.style.height = H + "px";
+      var rw = W - pad - 9, rh = H - pad * 2;
+      var warp = '<feTurbulence type="fractalNoise" baseFrequency="0.007 0.011" numOctaves="2" seed="11" result="warp"/>' +
+        '<feDisplacementMap in="SourceGraphic" in2="warp" scale="34" xChannelSelector="R" yChannelSelector="G" result="shape"/>';
+      var region = 'filterUnits="userSpaceOnUse" x="0" y="0" width="' + W + '" height="' + H + '" color-interpolation-filters="sRGB"';
+      wash.innerHTML =
+        '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '"><defs>' +
+        // Fill: wobble the edge, then let slow noise pool the pigment and fine noise grain it.
+        '<filter id="wash-fill" ' + region + '>' + warp +
+          '<feTurbulence type="fractalNoise" baseFrequency="0.019 0.027" numOctaves="4" seed="4" result="slow"/>' +
+          '<feColorMatrix in="slow" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.25 1.27" result="pool"/>' +
+          '<feComposite in="shape" in2="pool" operator="in" result="pooled"/>' +
+          '<feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="2" result="fine"/>' +
+          '<feColorMatrix in="fine" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.9 1.3" result="grain"/>' +
+          '<feComposite in="pooled" in2="grain" operator="in"/>' +
+        '</filter>' +
+        // Rim: pigment gathers where the wash dried, along the same wobbling edge.
+        '<filter id="wash-rim" ' + region + '>' + warp + '<feGaussianBlur in="shape" stdDeviation="1.1"/></filter>' +
+        '</defs>' +
+        '<rect class="wash-fill" filter="url(#wash-fill)" x="' + pad + '" y="' + pad + '" width="' + rw + '" height="' + rh + '" rx="9"/>' +
+        '<rect class="wash-glaze" filter="url(#wash-fill)" x="' + (pad + 10) + '" y="' + (pad + 4) + '" width="' + Math.round(rw * 0.78) + '" height="' + Math.round(rh * 0.6) + '" rx="30"/>' +
+        '<rect class="wash-rim" filter="url(#wash-rim)" x="' + pad + '" y="' + pad + '" width="' + rw + '" height="' + rh + '" rx="9"/>' +
+        '</svg>';
+    };
+    layoutWash();
+
+    if (reduced || !("IntersectionObserver" in window)) {
+      wash.classList.add("painted");
+    } else {
+      var ioWash = new IntersectionObserver(function (entries) {
+        if (entries.some(function (e) { return e.isIntersecting; })) {
+          wash.classList.add("painted");
+          ioWash.disconnect();
+        }
+      }, { threshold: 0.3 });
+      ioWash.observe(table);
+    }
+  })();
+
+  /* ── 11. Pen strokes under `.pen` phrases ────────────────────────────── */
+  var penEls = Array.prototype.slice.call(document.querySelectorAll(".pen"));
+
+  function seededRandom(str) {
+    var seed = 2166136261;
+    for (var i = 0; i < str.length; i++) seed = Math.imul(seed ^ str.charCodeAt(i), 16777619);
+    return function () {
+      seed = (seed + 0x6D2B79F5) | 0;
+      var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // One pass of a pen: a tapered ribbon along a slightly unsteady line that
+  // presses in at the start and lifts away at the end.
+  function penPath(W, H, k, rnd) {
+    var a1 = (rnd() - 0.5) * 2.6 * k;
+    var a2 = (rnd() - 0.5) * 1.3 * k;
+    var p1 = rnd() * 2, p2 = rnd() * 6;
+    var lift = (0.6 + rnd() * 1.3) * k;
+    var n = Math.max(12, Math.round(W / 7));
+    var top = [], bot = [];
+    for (var i = 0; i <= n; i++) {
+      var u = i / n;
+      var x = 1.5 * k + u * (W - 3 * k);
+      var cy = H / 2 + a1 * Math.sin(u * Math.PI * 1.25 + p1) + a2 * Math.sin(u * Math.PI * 3.3 + p2) - lift * u * u;
+      var th = (0.3 + 1.5 * Math.pow(Math.sin(Math.PI * (0.04 + u * 0.94)), 0.5) * (1 - 0.4 * u)) * k;
+      top.push(x.toFixed(1) + " " + (cy - th / 2).toFixed(2));
+      bot.unshift(x.toFixed(1) + " " + (cy + th / 2).toFixed(2));
+    }
+    return "M " + top.concat(bot).join(" L ") + " Z";
+  }
+
+  function refreshPens() {
+    penEls.forEach(function (span, pi) {
+      var old = span.querySelectorAll(".pen-stroke");
+      for (var o = 0; o < old.length; o++) span.removeChild(old[o]);
+      var rects = Array.prototype.slice.call(span.getClientRects()).filter(function (r) { return r.width > 4; });
+      if (!rects.length) return;
+      var fs = parseFloat(window.getComputedStyle(span).fontSize) || 18;
+      var k = fs / 18;
+      var rnd = seededRandom(span.textContent + pi);
+      rects.forEach(function (r, i) {
+        var padX = 4 * k, H = 10 * k, W = r.width + padX * 2;
+        var svg = el("svg", { class: "pen-stroke", width: W.toFixed(1), height: H.toFixed(1), viewBox: "0 0 " + W.toFixed(1) + " " + H.toFixed(1), "aria-hidden": "true" });
+        el("path", { d: penPath(W, H, k, rnd) }, svg);
+        svg.style.setProperty("--d", (i * 430) + "ms");
+        span.appendChild(svg);
+        // Where an absolutely positioned child of a wrapped inline lands is
+        // browser-defined, so measure and correct rather than assume.
+        var at = svg.getBoundingClientRect();
+        svg.style.left = (r.left - padX - at.left) + "px";
+        svg.style.top = (r.bottom - fs * 0.12 - H / 2 - at.top) + "px";
+      });
+    });
+  }
+  refreshPens();
+
+  if (reduced || !("IntersectionObserver" in window)) {
+    penEls.forEach(function (p) { p.classList.add("inked"); });
+  } else {
+    var ioPen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          e.target.classList.add("inked");
+          ioPen.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.9, rootMargin: "0px 0px -10% 0px" });
+    penEls.forEach(function (p) { ioPen.observe(p); });
+  }
+
+  /* ── 12. Sprig dividers: chapter n carries n bells ───────────────────── */
+  (function initSprigs() {
+    var heads = Array.prototype.slice.call(document.querySelectorAll(".chapter-head"));
+    if (!heads.length) return;
+    document.documentElement.classList.add("has-sprigs");
+
+    var leafT = [0.06, 0.15, 0.26, 0.37, 0.63, 0.73, 0.84, 0.93];
+    var bellT = [0.79, 0.67, 0.89, 0.30, 0.20, 0.955];
+    var bellTilt = [-10, 9, -18, 12, -6, -24];
+    var sprigs = [];
+
+    heads.forEach(function (head, idx) {
+      var rubric = head.querySelector(".rubric");
+      if (!rubric) return;
+      var s = idx % 2 ? -1 : 1;
+      var P = [{ x: 8, y: 20 + 2 * s }, { x: 98, y: 20 - 9 * s }, { x: 224, y: 20 + 9 * s }, { x: 312, y: 20 - 4 * s }];
+      function at(t) {
+        var u = 1 - t;
+        return {
+          x: u * u * u * P[0].x + 3 * u * u * t * P[1].x + 3 * u * t * t * P[2].x + t * t * t * P[3].x,
+          y: u * u * u * P[0].y + 3 * u * u * t * P[1].y + 3 * u * t * t * P[2].y + t * t * t * P[3].y
+        };
+      }
+      function angle(t) {
+        var u = 1 - t;
+        return Math.atan2(
+          3 * u * u * (P[1].y - P[0].y) + 6 * u * t * (P[2].y - P[1].y) + 3 * t * t * (P[3].y - P[2].y),
+          3 * u * u * (P[1].x - P[0].x) + 6 * u * t * (P[2].x - P[1].x) + 3 * t * t * (P[3].x - P[2].x)
+        );
+      }
+
+      var svg = el("svg", { class: "sprig", viewBox: "0 0 320 50", "aria-hidden": "true" });
+      el("path", {
+        class: "sprig-stem", pathLength: "1",
+        d: "M " + P[0].x + " " + P[0].y + " C " + P[1].x + " " + P[1].y + ", " + P[2].x + " " + P[2].y + ", " + P[3].x + " " + P[3].y
+      }, svg);
+
+      var nBells = Math.min(idx + 1, bellT.length);
+      leafT.forEach(function (t, i) {
+        var up = i % 2 === 0;
+        // Bells hang below the stem, so a needle that shares their spot goes above.
+        for (var b = 0; b < nBells; b++) if (Math.abs(bellT[b] - t) < 0.05) up = true;
+        var p = at(t);
+        var a0 = angle(t) + (up ? -1 : 1) * (0.62 + (i % 3) * 0.08);
+        var len = 9.5 + (i % 3);
+        var ex = p.x + Math.cos(a0) * len, ey = p.y + Math.sin(a0) * len;
+        var d = "M " + p.x.toFixed(1) + " " + p.y.toFixed(1) + " L " + ex.toFixed(1) + " " + ey.toFixed(1);
+        for (var q = 1; q <= 2; q++) {
+          var f = q / 2.6;
+          var lx = p.x + (ex - p.x) * f, ly = p.y + (ey - p.y) * f;
+          var ll = 3.6 - q * 0.6;
+          d += " M " + lx.toFixed(1) + " " + ly.toFixed(1) + " l " + (Math.cos(a0 - 0.6) * ll).toFixed(1) + " " + (Math.sin(a0 - 0.6) * ll).toFixed(1);
+          d += " M " + lx.toFixed(1) + " " + ly.toFixed(1) + " l " + (Math.cos(a0 + 0.6) * ll).toFixed(1) + " " + (Math.sin(a0 + 0.6) * ll).toFixed(1);
+        }
+        el("path", {
+          class: "sprig-leaf", d: d,
+          style: "--ox:" + p.x.toFixed(1) + "px;--oy:" + p.y.toFixed(1) + "px;--d:" + Math.round(120 + t * 1000) + "ms"
+        }, svg);
+      });
+
+      for (var b = 0; b < nBells; b++) {
+        var bp = at(bellT[b]);
+        bell(svg, bp.x, bp.y, angle(bellT[b]) * 180 / Math.PI + bellTilt[b], 0.6, "sprig-bell", 420 + bellT[b] * 1000);
+      }
+
+      head.insertBefore(svg, rubric.nextSibling);
+      sprigs.push(svg);
+    });
+
+    if (reduced || !("IntersectionObserver" in window)) {
+      sprigs.forEach(function (sv) { sv.classList.add("grown"); });
+    } else {
+      var ioSprig = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) {
+            e.target.classList.add("grown");
+            ioSprig.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.8, rootMargin: "0px 0px -6% 0px" });
+      sprigs.forEach(function (sv) { ioSprig.observe(sv); });
+    }
+  })();
+
+  /* ── 13. Keep measured overlays in step with layout ──────────────────── */
+  var relayoutTimer = null;
+  function relayout() {
+    if (relayoutTimer) clearTimeout(relayoutTimer);
+    relayoutTimer = setTimeout(function () {
+      relayoutTimer = null;
+      layoutWash();
+      refreshPens();
+    }, 120);
+  }
+  // Sprigs were inserted after the first measurements, and webfonts shift text.
+  relayout();
+  window.addEventListener("resize", relayout);
+  window.addEventListener("load", relayout);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
 })();
