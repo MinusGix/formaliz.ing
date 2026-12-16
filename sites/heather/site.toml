@@ -9,12 +9,12 @@ established = 2026
 body_class = "heather"
 
 nav = [
-  { title = "Code", url = "/#specimens" },
+  { title = "Proof", url = "/#proof" },
+  { title = "Examples", url = "/#specimens" },
   { title = "Math", url = "/#math" },
   { title = "Trust", url = "/#trust" },
   { title = "Log", url = "/log/" },
-  { title = "GitHub", url = "https://github.com/MinusGix/heather" },
-  { title = "formaliz.ing", url = "https://formaliz.ing/" },
+  { title = "Get started", url = "/#reading" },
 ]
 
 [mathjax_macros]

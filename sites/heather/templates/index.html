@@ -4,39 +4,44 @@
 {% block styles %}{% endblock %}
 {% block body_class %}landing{% endblock %}
 {% block page %}
-<section class="hero">
-  <div class="hero-plate">
-    <h1 class="sr-only">Heather</h1>
-    <svg id="heather-hero-svg" class="hero-svg" viewBox="0 0 860 325" role="img" aria-label="heather — interactive engraved botanical wordmark with live osculating arc, tangent, and turnstile proof rule"></svg>
-  </div>
+<main id="main">
+  <section class="hero">
+    <div class="copy">
+      <h1>heather</h1>
+      <p class="deck">A dependently typed systems language and <em>theorem prover.</em></p>
+      <p class="intro">Write a program and its proof together. Heather emits x86-64 machine code with a proof its kernel can check.</p>
+      <div class="links">
+        <a class="mainlink" href="#proof">Explore a proof ↓</a>
+        <a href="https://github.com/MinusGix/heather">GitHub ↗</a>
+      </div>
+    </div>
+    <div class="botany">
+      <div class="drawing">
+        <svg class="art" viewBox="0 0 660 540" role="img" aria-label="A flowering heather stem follows a Bézier curve. A line traces its tangent.">
+          <use href="/images/botany.svg#stem"/>
+        </svg>
+        <svg class="indicator" viewBox="-330 -270 660 540" aria-hidden="true">
+          <path d="M-290 0H325" stroke="var(--crimson)" opacity=".65"/>
+          <path d="M0 -220V220" stroke="var(--ink-muted)" stroke-width=".7" opacity=".52" stroke-dasharray="4 4"/>
+          <circle r="8" fill="var(--bg)" stroke="var(--crimson)"/>
+          <circle r="3.5" fill="var(--crimson)"/>
+        </svg>
+      </div>
+    </div>
+  </section>
 
-  <p class="hero-deck">
-    A dependently typed systems language and theorem prover—compiled directly to
-    <span class="pen">verified</span> x86-64 machine bytes.
-  </p>
+  <section id="proof" class="chapter">
+    <svg class="turnstile" viewBox="0 0 73 58" aria-hidden="true"><use href="/images/botany.svg#turnstile"/></svg>
+    {% include "erasure.html" %}
+  </section>
 
-  <div class="hero-actions">
-    <a class="btn btn-primary" href="https://github.com/MinusGix/heather"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>View on GitHub →</a>
-    <a class="btn btn-ghost" href="#specimens">See the proofs</a>
-    <a class="btn btn-ghost" href="#trust">How trust works</a>
-  </div>
-
-  <div class="hero-meta">
-    <span>x86-64 Linux</span>
-    <span>Proof-carrying optimizer</span>
-    <span>Lean&nbsp;4-verified core <code>K0</code></span>
-  </div>
-</section>
-
-<main>
-
-  <!-- I. One Language -->
   <section id="overview" class="chapter">
+    <svg class="turnstile" viewBox="0 0 73 58" aria-hidden="true"><use href="/images/botany.svg#turnstile"/></svg>
     <div class="chapter-head">
-      <span class="rubric">I.</span>
+      <span class="rubric"><b>II.</b> Language</span>
       <h2>One language, down to the bytes</h2>
       <p class="chapter-lead">
-        Program, specification, optimizer rules, and machine-code proof live together—no unverified backend in between.
+        The optimizer proposes a change. The kernel checks the proof all the way down to the machine code.
       </p>
     </div>
 
@@ -88,29 +93,29 @@
     </div>
   </section>
 
-  <!-- II. Code Specimens + Visual Sketches -->
   <section id="specimens" class="chapter">
+    <svg class="turnstile" viewBox="0 0 73 58" aria-hidden="true"><use href="/images/botany.svg#turnstile"/></svg>
     <div class="chapter-head">
-      <span class="rubric">II.</span>
+      <span class="rubric"><b>III.</b> Examples</span>
       <h2>Programs and proofs together</h2>
       <p class="chapter-lead">
-        Live repository examples, checked by CI.
+        Step through a byte search, an erased proof, a midpoint calculation or an optimizer rewrite.
       </p>
     </div>
 
     <div class="specimen-tabs" role="tablist" aria-label="Code specimens">
-      <button class="tab-btn" role="tab" aria-selected="true" data-tab="memchr">Drop-in <code>memchr8</code></button>
-      <button class="tab-btn" role="tab" aria-selected="false" data-tab="erased">Erased proofs</button>
-      <button class="tab-btn" role="tab" aria-selected="false" data-tab="midpoint">Midpoint overflow</button>
-      <button class="tab-btn" role="tab" aria-selected="false" data-tab="rules">Optimizer rules</button>
+      <button class="tab-btn" role="tab" aria-selected="true" id="tab-memchr" aria-controls="panel-memchr" data-tab="memchr">Drop-in <code>memchr8</code></button>
+      <button class="tab-btn" role="tab" aria-selected="false" id="tab-erased" aria-controls="panel-erased" data-tab="erased">Erased proofs</button>
+      <button class="tab-btn" role="tab" aria-selected="false" id="tab-midpoint" aria-controls="panel-midpoint" data-tab="midpoint">Midpoint overflow</button>
+      <button class="tab-btn" role="tab" aria-selected="false" id="tab-rules" aria-controls="panel-rules" data-tab="rules">Optimizer rules</button>
     </div>
 
     <!-- Tab 1: memchr8 -->
-    <div id="panel-memchr" class="specimen-panel active" role="tabpanel">
+    <div id="panel-memchr" aria-labelledby="tab-memchr" class="specimen-panel active" role="tabpanel">
       <div class="code-card">
         <div class="code-bar">
           <span>examples/owned-native/dropin.hthr</span>
-          <a href="https://github.com/MinusGix/heather/blob/master/examples/owned-native/dropin.hthr">Source →</a>
+          <a href="https://github.com/MinusGix/heather/blob/master/examples/owned-native/dropin.hthr">Source ↗</a>
         </div>
         <pre><span class="kw">owned fn</span> <span class="fn">memchr8</span>(s: <span class="ty">List</span>&lt;<span class="ty">u8</span>&gt;, c: <span class="ty">u8</span>, n: <span class="ty">u64</span>) <span class="op">→</span> <span class="ty">u64</span> {
     <span class="kw">let mut</span> i: <span class="ty">u64</span> = <span class="nu">0</span>;
@@ -123,12 +128,18 @@
     i
 }
 
-<span class="kw">theorem</span> <span class="fn">memchr8_none_before</span>(s: <span class="ty">List</span>&lt;<span class="ty">u8</span>&gt;, c: <span class="ty">u8</span>, n: <span class="ty">u64</span>, fits: s.len().fits(<span class="nu">64</span>),
-    j: <span class="ty">Nat</span>, before: j &lt; memchr8(s, c, n).toNat(), in_s: j &lt; s.len()):
+<span class="kw">theorem</span> <span class="fn">memchr8_none_before</span>(
+    s: <span class="ty">List</span>&lt;<span class="ty">u8</span>&gt;, c: <span class="ty">u8</span>, n: <span class="ty">u64</span>,
+    fits: s.len().fits(<span class="nu">64</span>),
+    j: <span class="ty">Nat</span>,
+    before: j &lt; memchr8(s, c, n).toNat(), in_s: j &lt; s.len()):
     s[j] ≠ c { … }
 
-<span class="kw">theorem</span> <span class="fn">memchr8_hit</span>(s: <span class="ty">List</span>&lt;<span class="ty">u8</span>&gt;, c: <span class="ty">u8</span>, n: <span class="ty">u64</span>, fits: s.len().fits(<span class="nu">64</span>),
-    stopped: memchr8(s, c, n) &lt; n, in_s: memchr8(s, c, n).toNat() &lt; s.len()):
+<span class="kw">theorem</span> <span class="fn">memchr8_hit</span>(
+    s: <span class="ty">List</span>&lt;<span class="ty">u8</span>&gt;, c: <span class="ty">u8</span>, n: <span class="ty">u64</span>,
+    fits: s.len().fits(<span class="nu">64</span>),
+    stopped: memchr8(s, c, n) &lt; n,
+    in_s: memchr8(s, c, n).toNat() &lt; s.len()):
     s[memchr8(s, c, n)] = c { … }</pre>
       </div>
       <div class="sketch-side">
@@ -155,14 +166,14 @@
     </div>
 
     <!-- Tab 2: erased proofs (checked vs unchecked comparison) -->
-    <div id="panel-erased" class="specimen-panel" role="tabpanel">
+    <div id="panel-erased" aria-labelledby="tab-erased" class="specimen-panel" role="tabpanel">
       <div class="code-card">
         <div class="code-bar">
           <span>examples/owned-native/erased.hthr</span>
-          <a href="https://github.com/MinusGix/heather/blob/master/examples/owned-native/erased.hthr">Source →</a>
+          <a href="https://github.com/MinusGix/heather/blob/master/examples/owned-native/erased.hthr">Source ↗</a>
         </div>
-        <pre><span class="cm">// Runtime-checked read: no proof parameter, so compiled code</span>
-<span class="cm">// must test `i &lt; xs.len()` at run time.</span>
+        <pre><span class="cm">// Inside the true branch, Heather infers the bound</span>
+<span class="cm">// from the condition. Only one comparison runs.</span>
 <span class="kw">owned fn</span> <span class="fn">get_checked</span>(xs: <span class="ty">List</span>&lt;<span class="ty">u64</span>&gt;, i: <span class="ty">u64</span>) <span class="op">→</span> <span class="ty">u64</span> {
     <span class="kw">if</span> i &lt; xs.len_u64() {
         xs[i]
@@ -192,18 +203,17 @@
           <p class="sketch-caption" id="erased-status">Comparing <code>get_checked</code> with <code>get_unchecked</code>.</p>
         </div>
         <p class="specimen-blurb">
-          <code>xs[i]</code> locates <code>h</code> automatically; compiled code drops
-          <code>h</code>, <code>cmp</code>, and the branch, emitting a bare load.
+          Heather finds <code>h</code> in scope and erases it. The read compiles to a load with no bounds branch.
         </p>
       </div>
     </div>
 
     <!-- Tab 3: midpoint overflow -->
-    <div id="panel-midpoint" class="specimen-panel" role="tabpanel">
+    <div id="panel-midpoint" aria-labelledby="tab-midpoint" class="specimen-panel" role="tabpanel">
       <div class="code-card">
         <div class="code-bar">
           <span>examples/binary-search/search.hthr</span>
-          <a href="https://github.com/MinusGix/heather/blob/master/examples/binary-search/search.hthr">Source →</a>
+          <a href="https://github.com/MinusGix/heather/blob/master/examples/binary-search/search.hthr">Source ↗</a>
         </div>
         <pre><span class="cm">// The safe midpoint `lo + (hi - lo) / 2` always stays in `[lo, hi)`.</span>
 <span class="kw">theorem</span> <span class="fn">midpoint_in_range</span>(lo, hi: <span class="ty">u64</span>, h: lo &lt; hi):
@@ -242,11 +252,11 @@
     </div>
 
     <!-- Tab 4: optimizer rules -->
-    <div id="panel-rules" class="specimen-panel" role="tabpanel">
+    <div id="panel-rules" aria-labelledby="tab-rules" class="specimen-panel" role="tabpanel">
       <div class="code-card">
         <div class="code-bar">
           <span>examples/x86-native/own_rule.hthr</span>
-          <a href="https://github.com/MinusGix/heather/blob/master/examples/x86-native/own_rule.hthr">Source →</a>
+          <a href="https://github.com/MinusGix/heather/blob/master/examples/x86-native/own_rule.hthr">Source ↗</a>
         </div>
         <pre><span class="cm">// `BitVec(w)` is parametric in bit width (`u8`, `u16`, `u32`, `u64`, …),</span>
 <span class="cm">// so this single theorem automatically generalizes across every word size.</span>
@@ -301,10 +311,10 @@
     </div>
   </section>
 
-  <!-- III. Mathematics -->
   <section id="math" class="chapter">
+    <svg class="turnstile" viewBox="0 0 73 58" aria-hidden="true"><use href="/images/botany.svg#turnstile"/></svg>
     <div class="chapter-head">
-      <span class="rubric">III.</span>
+      <span class="rubric"><b>IV.</b> Mathematics</span>
       <h2>Mathematics in the same kernel</h2>
       <p class="chapter-lead">
         A small, growing library of constructive analysis, floating-point arithmetic, and algebra—checked with <span class="pen">zero axioms</span>.
@@ -315,7 +325,7 @@
       <div class="code-card">
         <div class="code-bar">
           <span>lib/std/analysis/real/</span>
-          <a href="https://github.com/MinusGix/heather/tree/master/lib/std/analysis/real">Source →</a>
+          <a href="https://github.com/MinusGix/heather/tree/master/lib/std/analysis/real">Source ↗</a>
         </div>
         <pre><span class="cm">// Every Cauchy sequence of reals converges—no choice axiom;</span>
 <span class="cm">// the limit computes by diagonalizing along the modulus.</span>
@@ -352,8 +362,7 @@
           <p class="sketch-caption" id="math-status">Constructive reals carry explicit 2⁻ᵏ rational approximations.</p>
         </div>
         <p class="specimen-blurb">
-          No classical axioms: Cauchy limits, derivatives, and elementary functions
-          carry explicit rational witnesses and compute.
+          Cauchy limits, derivatives and elementary functions carry explicit rational witnesses. These proofs use no classical axioms.
         </p>
       </div>
     </div>
@@ -374,13 +383,13 @@
     </div>
   </section>
 
-  <!-- IV. Lifting & Auditing C -->
   <section id="lifting" class="chapter">
+    <svg class="turnstile" viewBox="0 0 73 58" aria-hidden="true"><use href="/images/botany.svg#turnstile"/></svg>
     <div class="chapter-head">
-      <span class="rubric">IV.</span>
-      <h2>Meeting existing C binaries honestly</h2>
+      <span class="rubric"><b>V.</b> C interoperability</span>
+      <h2>Checking compiled C</h2>
       <p class="chapter-lead">
-        Lift compiled GCC&nbsp;<code>-O2</code> objects by <code>refl</code> and prove them equivalent to Heather specs.
+        Heather reads the bytes of a GCC&nbsp;<code>-O2</code> object file. You can then prove what its functions do.
       </p>
     </div>
 
@@ -408,7 +417,7 @@
           <span>Lifted &amp; proved equivalent in Heather</span>
           <a href="https://github.com/MinusGix/heather/blob/master/crates/cli/tests/fixtures/lift_obj/c_strlen_mode1.hthr">c_strlen_mode1.hthr →</a>
         </div>
-        <pre><span class="cm">// `heather lift-obj` checks lifted x86-64 bytes by `refl`;</span>
+        <pre><span class="cm">// `heather obj lift` checks lifted x86-64 bytes by `refl`;</span>
 <span class="cm">// `c_strlen_refines` ties GCC's loop to `memchr8(xs, 0, len)`.</span>
 <span class="kw">theorem</span> <span class="fn">c_strlen_refines</span>&lt;M&gt;(…):
     c_strlen_site&lt;M&gt;(…).Returns(stack, <span class="nu">0</span>,
@@ -421,71 +430,69 @@
     </div>
 
     <div class="refusal-box">
-      <strong>Mismatches <span class="pen">fail closed</span>:</strong> mutating <code>k_strlen</code> to stop at <code>'\n'</code>
+      <strong>The kernel rejects mismatches.</strong> Changing <code>k_strlen</code> to stop at <code>'\n'</code>
       or dropping the last byte of <code>first_index</code> makes the kernel refuse the proof.
-      <code>heather audit-obj</code> separates <em>Proved</em>, <em>Lifted (bytes only)</em>, and <em>Gray</em>
+      <code>heather obj audit</code> separates <em>Proved</em>, <em>Lifted (bytes only)</em>, and <em>Gray</em>
       unmodeled opcodes explicitly.
     </div>
   </section>
 
-  <!-- V. Trust -->
   <section id="trust" class="chapter">
+    <svg class="turnstile" viewBox="0 0 73 58" aria-hidden="true"><use href="/images/botany.svg#turnstile"/></svg>
     <div class="chapter-head">
-      <span class="rubric">V.</span>
+      <span class="rubric"><b>VI.</b> Trust</span>
       <h2>How Heather earns your trust</h2>
       <p class="chapter-lead">
-        Untrusted search, small checked boundaries, and independent verification roots.
+        What has to be right for a proof to hold?
       </p>
     </div>
 
     <div class="pillars">
       <div class="pillar">
         <span class="pillar-num">01.</span>
-        <h3>Untrusted search, checked boundary</h3>
+        <h3>Who checks the optimizer?</h3>
         <p>
           Elaboration, tactics, solvers, optimizer search, and <code>.o</code> lifting are all untrusted.
-          Every claim passes the proof checker; <code>--deny-axioms</code> forbids hidden axioms.
+          The kernel checks their proofs. Use <code>--deny-axioms</code> to reject dependencies on user axioms.
         </p>
       </div>
       <div class="pillar">
         <span class="pillar-num">02.</span>
-        <h3>Independent roots: <code>K0</code>, Lean&nbsp;4 &amp; <code>K0.5</code></h3>
+        <h3>Independent checks</h3>
         <p>
-          A tiny <code>#![forbid(unsafe_code)]</code> core checker <code>K0</code> has a Lean&nbsp;4 twin
-          (<code>k0_lean</code>) proved sound and consistent with zero axioms, plus a self-checking
-          bare-metal ELF64 <code>K0.5</code>—with full Lean&nbsp;4 export/import underway.
+          For the <code>K0</code> core, two independent checkers in Rust and Lean&nbsp;4 can verify the same certificate. A third, <code>K0.5</code>, runs as a standalone Linux binary.
         </p>
       </div>
       <div class="pillar">
         <span class="pillar-num">03.</span>
-        <h3>Grounded machine model</h3>
+        <h3>Testing the machine model</h3>
         <p>
-          120+ x86-64 forms differentially tested against GNU <code>as</code> and live silicon,
-          drop-in objects tested in C harnesses, and frank TCB boundaries on every audit.
+          Heather tests its x86-64 model against GNU <code>as</code> and real processors. C test programs exercise the compiled objects through the same interface a caller uses.
         </p>
       </div>
     </div>
 
     <p class="trust-ledger-note">
-      Full TCB ledger and open gaps:
+      Read about the assumptions and open gaps in
       <a href="https://github.com/MinusGix/heather/blob/master/docs/how-heather-earns-trust.md">How Heather Earns Your Trust</a>
-      ·
+      and
       <a href="https://github.com/MinusGix/heather/blob/master/docs/kernel/trust-and-bootstrap-status.md">Trust &amp; Bootstrap Status</a>.
     </p>
   </section>
 
-  <!-- VI. Trying & Reading Index -->
   <section id="reading" class="chapter">
+    <svg class="turnstile" viewBox="0 0 73 58" aria-hidden="true"><use href="/images/botany.svg#turnstile"/></svg>
     <div class="chapter-head">
-      <span class="rubric">VI.</span>
-      <h2>Trying Heather &amp; further reading</h2>
+      <span class="rubric"><b>VII.</b> Resources</span>
+      <h2>Get started with Heather</h2>
+      <p class="chapter-lead">Run these commands from the root of the <a href="https://github.com/MinusGix/heather">Heather repository</a>.</p>
     </div>
 
     <div class="two-col">
       <div>
         <div class="code-card">
           <div class="code-bar">
-            <span>Quickstart (x86-64 Linux)</span>
+            <span>x86-64 Linux</span>
             <span>sh</span>
           </div>
           <pre>cargo build --release -p heather-cli
@@ -495,12 +502,12 @@ target/release/heather check --cache \
     examples/owned-native/dropin.hthr
 
 <span class="cm"># Emit certified System V assembly to link from C</span>
-target/release/heather compile-owned \
+target/release/heather native owned \
     examples/owned-native/dropin.hthr memchr8 --asm memchr8.s
 
 <span class="cm"># Export to the independent core K0 and check strictly</span>
-target/release/heather export-k0 --check --strict \
-    lib/std/nat.hthr</pre>
+target/release/heather export k0 --check --strict \
+    lib/std/num/nat.hthr</pre>
         </div>
       </div>
 

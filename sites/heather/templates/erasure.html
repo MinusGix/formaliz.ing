@@ -1,0 +1,65 @@
+<div class="question">
+  <span class="rubric"><b>I.</b> Proof erasure</span>
+  <h2>Where did the bounds check go?</h2>
+  <p>Every read of <code>xs[i]</code> needs a proof that <code>i</code> is in bounds. Where does Heather find it?</p>
+  <div class="variants" aria-live="polite">
+    <p class="branch">Inside the true branch, Heather infers the bound from the <code>if</code> condition. The comparison runs once. The read needs no second check.</p>
+    <p class="caller">Heather finds the caller’s proof <code>h</code> when it checks the read. It then erases <code>h</code>, so the compiled function needs neither a proof argument nor a bounds check.</p>
+  </div>
+  <a class="source" href="https://github.com/MinusGix/heather/blob/master/examples/owned-native/erased.hthr">erased.hthr ↗</a>
+</div>
+<div class="syntax">
+  <div class="switch" role="radiogroup" aria-label="Source of the bounds proof">
+    <label><input class="sr-only" type="radio" name="bound" id="checked" checked>Branch condition</label>
+    <label><input class="sr-only" type="radio" name="bound" id="proved">Caller’s proof</label>
+    <span>x86-64 / Linux</span>
+  </div>
+  <div class="variants functions">
+    <pre class="branch"><span class="kw">owned fn</span> get_checked(
+    xs: <span class="ty">List</span>&lt;<span class="ty">u64</span>&gt;, i: <span class="ty">u64</span>
+) → <span class="ty">u64</span> {
+    <mark>if i &lt; xs.len_u64()</mark> {
+        <span class="read">xs[i]</span>
+    } <span class="kw">else</span> {
+        <span class="nu">0</span>
+    }
+}</pre>
+    <pre class="caller"><span class="kw">owned fn</span> get_unchecked(
+    xs: <span class="ty">List</span>&lt;<span class="ty">u64</span>&gt;, i: <span class="ty">u64</span>,
+    <mark>h: i.toNat() &lt; xs.len()</mark>
+) → <span class="ty">u64</span> {
+    <span class="read">xs[i]</span>
+}</pre>
+  </div>
+  <div class="result variants">
+    <span class="branch">One check. Out of bounds returns 0.</span>
+    <span class="caller">No check. The caller proves safety.</span>
+  </div>
+  <details>
+    <summary>Inspect x86-64 code · <span class="branch">18 bytes</span><span class="caller">8 bytes</span></summary>
+    <div class="variants">
+      <div class="branch">
+        <p><code>cmp</code> compares the index with the length. <code>jae</code> jumps to the zero result if the index is out of bounds.</p>
+        <pre><span class="small">00  </span><mark>cmp    rdx,rsi</mark>
+<span class="small">03  </span><mark>jae    0x0e</mark>
+<span class="small">05  </span><span class="good">mov    rcx,[rdi+rdx*8]</span>
+<span class="small">09  </span>mov    rax,rcx
+<span class="small">0c  </span>jmp    0x11
+<span class="small">0e  </span>xor    rax,rax
+<span class="small">11  </span>ret
+
+<span class="small">48 39 f2 73 09 48 8b 0c d7
+48 89 c8 eb 03 48 31 c0 c3</span></pre>
+      </div>
+      <div class="caller">
+        <p>The load is still here. The comparison and branch are gone.</p>
+        <pre><span class="small">00  </span><span class="good">mov    rcx,[rdi+rdx*8]</span>
+<span class="small">04  </span>mov    rax,rcx
+<span class="small">07  </span>ret
+
+<span class="small">48 8b 0c d7 48 89 c8 c3</span></pre>
+      </div>
+    </div>
+    <p>Function body from <code>heather native owned</code>. The counts include the return instruction.</p>
+  </details>
+</div>

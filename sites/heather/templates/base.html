@@ -18,12 +18,17 @@
 {% endfor %}{% endif %}<meta property="og:image" content="{{ site.base_url }}/images/heather-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The word heather with a flowering sprig beneath it: {{ site.subtitle }}">
+<meta property="og:image:alt" content="Heather and a flowering stem on a geometric construction. {{ site.subtitle }}.">
 <meta name="twitter:card" content="summary_large_image">
 {% if site.author %}<meta name="author" content="{{ site.author }}">{% endif %}
 <link rel="alternate" type="application/atom+xml" title="{{ site.title }}" href="/feed.xml">
 <link rel="icon" href="/images/heather-icon.png" type="image/png">
-<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>
+try {
+  const saved = localStorage.getItem("theme");
+  if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+} catch {}
+</script>
 <link rel="preload" href="/theme/fonts/EBGaramond.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/theme/fonts/IMFellEnglish-Italic.woff2" as="font" type="font/woff2" crossorigin>
 {#- Inner pages borrow the shared theme's prose, footnote and ledger rules; heather.css
@@ -48,7 +53,7 @@ window.MathJax = {
 {% if has_footnotes %}<script defer src="/theme/footnotes.js?v={{ build_id }}"></script>{% endif %}
 {% block head %}{% endblock %}
 </head>
-<body class="tex2jax_ignore {% block body_class %}inner{% endblock %}">
+<body id="top" class="tex2jax_ignore {% block body_class %}inner{% endblock %}">
 
 {#- Shared symbols: the GitHub mark, and the bell in the two states the site gives it
     meaning in (open = proved, bud = not yet). #}
@@ -70,32 +75,41 @@ window.MathJax = {
   {% endfor %}
 </svg>
 
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="topbar">
   <a class="brand" href="/">
-    <img src="/images/heather-icon.png" alt="">
-    <span>heather</span>
+    <svg viewBox="0 0 54 64" aria-hidden="true"><use href="/images/botany.svg#badge"/></svg>
+    formaliz.ing
   </a>
   <nav class="topnav" aria-label="Primary">
-    {% for link in site.nav %}<a href="{{ link.url }}">{% if "github.com" in link.url %}<svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>{% endif %}{{ link.title }}</a>{% endfor %}
-    <button type="button" class="theme-btn" aria-label="Toggle color theme">Dark / Light</button>
+    <button type="button" class="menu-btn" aria-controls="links" aria-expanded="false" hidden>Menu</button>
+    <div id="links">
+      {% for link in site.nav %}<a href="{{ link.url }}">{{ link.title }}</a>{% endfor %}
+    </div>
+    <button type="button" class="theme-btn" hidden>
+      <span class="to-light">◐ Light</span><span class="to-dark">◑ Dark</span>
+    </button>
   </nav>
 </header>
 
 {% block page %}
-<main>
-<div class="folio{% if has_footnotes %} with-margin{% endif %}">
-{% block main %}{% endblock %}
-</div>
+<main id="main">
+  <div class="folio{% if has_footnotes %} with-margin{% endif %}">
+    {% block main %}{% endblock %}
+  </div>
 </main>
 {% endblock %}
 
 <footer class="colophon">
-  <img class="colophon-mark" src="/images/heather-icon.png" alt="">
+  <a class="signature" href="/">
+    <svg viewBox="0 0 73 58" aria-hidden="true"><use href="/images/botany.svg#turnstile"/></svg>
+    heather
+  </a>
   <div class="colophon-links">
     <a href="https://github.com/MinusGix/heather"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
     <a href="/log/">Log</a>
     <a href="/feed.xml">Atom feed</a>
-    <a href="https://formaliz.ing/">formaliz.ing</a>
+    <a href="#top">Back to top ↑</a>
   </div>
 </footer>
 

@@ -1,19 +1,130 @@
-/* ───────────────────────────────────────────────────────────────────────────
-   heather-vine.js
-   1. Interactive engraved hero wordmark ("heather" + seamless mouse-leave
-      flowering vine + live osculating arc, tangent, and ⊢ proof rule)
-   2. Viewport-gated, step-dot controlled, auto-restarting proof sketches:
-      - memchr8 (with bold memchr8_none_before & memchr8_hit badges)
-      - get_checked vs. get_unchecked proof erasure into x86-64
-      - midpoint overflow (both naive & safe together + ⊢ bv_omega seal)
-      - graphical optimizer rewrite trace (slower, poppy/mergy, X-out steps)
-   ─────────────────────────────────────────────────────────────────────────── */
-
 (function () {
   "use strict";
 
   var NS = "http://www.w3.org/2000/svg";
-  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+
+  const theme = document.querySelector(".theme-btn");
+  const root = document.documentElement;
+  theme.hidden = false;
+  theme.addEventListener("click", () => {
+    root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch {}
+  });
+
+  const menu = document.querySelector(".menu-btn");
+  menu.hidden = false;
+  function closeMenu() { menu.setAttribute("aria-expanded", "false"); }
+  document.addEventListener("click", event => {
+    if (event.target === menu) {
+      menu.setAttribute("aria-expanded", menu.getAttribute("aria-expanded") !== "true");
+    } else closeMenu();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
+      closeMenu();
+      menu.focus();
+    }
+  });
+  document.querySelector(".topnav").addEventListener("focusout", event => {
+    if (!event.currentTarget.contains(event.relatedTarget)) closeMenu();
+  });
+
+  /* Charts: bars grow in when their figure scrolls into view */
+  (function initFigures() {
+    var figs = Array.prototype.slice.call(document.querySelectorAll(".bench"));
+    if (!figs.length || motion.matches || !("IntersectionObserver" in window)) return;
+    figs.forEach(function (f) { f.classList.add("pre"); });
+    var ioFig = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          e.target.classList.remove("pre");
+          ioFig.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.25 });
+    figs.forEach(function (f) { ioFig.observe(f); });
+  })();
+
+  if (!document.querySelector(".hero")) return;
+
+  // The drawing stays fixed. Only the transparent tangent layer moves.
+  function followStem() {
+    const box = document.querySelector(".drawing");
+    const line = box.querySelector(".indicator");
+    // Control points in botany.svg's 660 × 540 viewBox.
+    const home = .44;
+    let current = home, target = home, frame = 0, last = 0, returning;
+    let bounds;
+
+    function cubic(t, a, b, c, d) {
+      const u = 1 - t;
+      return u*u*u*a + 3*u*u*t*b + 3*u*t*t*c + t*t*t*d;
+    }
+    const x = t => cubic(t, 86, 381, 350, 551);
+    const y = t => cubic(t, 486, 387, 151, 59);
+    function draw(t) {
+      const angle = Math.atan2(y(t+.0001) - y(t-.0001), x(t+.0001) - x(t-.0001));
+      line.style.transform = `translate3d(${x(t)/6.6-50}%, ${y(t)/5.4-50}%, 0) rotate(${angle}rad)`;
+    }
+    function advance(now) {
+      const dt = last ? Math.min(now - last, 48) : 16;
+      last = now;
+      if (returning) {
+        const u = Math.min(1, (returning.elapsed += dt) / returning.duration);
+        current = returning.from + (home - returning.from) * u*u*(3 - 2*u);
+        if (u === 1) { current = home; returning = null; }
+      } else {
+        const delta = target - current;
+        const limit = dt * .0016;
+        current += Math.max(-limit, Math.min(limit, delta * (1 - Math.exp(-dt/84))));
+        if (Math.abs(target - current) < .00018) current = target;
+      }
+      draw(current);
+      if (current !== target) frame = requestAnimationFrame(advance);
+      else frame = last = 0;
+    }
+    function aim(t) {
+      target = t;
+      if (!frame && current !== target) frame = requestAnimationFrame(advance);
+    }
+    function move(event) {
+      if (motion.matches || !event.isPrimary) return;
+      bounds ??= box.getBoundingClientRect();
+      returning = null;
+      const px = (event.clientX - bounds.left) * 660 / bounds.width;
+      let lo = .04, hi = .96;
+      for (let i = 0; i < 13; i++) {
+        const mid = (lo + hi)/2;
+        if (x(mid) < px) lo = mid;
+        else hi = mid;
+      }
+      aim((lo + hi)/2);
+    }
+    function release() {
+      bounds = null;
+      if (current !== home && !returning) {
+        returning = { from: current, elapsed: 0, duration: 2000 + Math.abs(home - current)*3300 };
+      }
+      aim(home);
+    }
+    function reset() {
+      cancelAnimationFrame(frame);
+      bounds = returning = null;
+      frame = last = 0;
+      current = target = home;
+      line.style.removeProperty("transform");
+    }
+    box.addEventListener("pointerenter", move);
+    box.addEventListener("pointermove", move, { passive: true });
+    for (const event of ["pointerleave", "pointercancel", "pointerup"]) {
+      box.addEventListener(event, e => { if (e.isPrimary && (event !== "pointerup" || e.pointerType === "touch")) release(); });
+    }
+    window.addEventListener("resize", () => { bounds = null; });
+    motion.addEventListener("change", reset);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) reset(); });
+  }
+  followStem();
 
   function el(tag, attrs, parent) {
     var node = document.createElementNS(NS, tag);
@@ -51,20 +162,7 @@
     return svg;
   }
 
-  /* ── 1. Theme toggle ─────────────────────────────────────────────────── */
-  var themeBtn = document.querySelector(".theme-btn");
-  if (themeBtn) {
-    themeBtn.addEventListener("click", function () {
-      var root = document.documentElement;
-      var dark = root.dataset.theme
-        ? root.dataset.theme === "dark"
-        : window.matchMedia("(prefers-color-scheme: dark)").matches;
-      root.dataset.theme = dark ? "light" : "dark";
-      try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
-    });
-  }
-
-  /* ── 2. Shared Stepper Controller (dots + pause + replay + auto-loop) ── */
+  /* Shared Stepper Controller (dots + pause + replay + auto-loop) */
   function makeStepper(cfg) {
     var step = 0;
     var timer = null;
@@ -115,11 +213,11 @@
 
     function scheduleNext() {
       stop();
-      if (paused || reduced) return;
+      if (paused || motion.matches) return;
       var last = cfg.count() - 1;
       var wait = (step >= last) ? (cfg.endPauseMs || 3800) : (cfg.delayMs || 1800);
       timer = setTimeout(function () {
-        if (paused || !cfg.isActive()) return;
+        if (motion.matches || paused || !cfg.isActive()) return;
         step = (step >= last) ? 0 : step + 1;
         paint();
         scheduleNext();
@@ -131,7 +229,7 @@
       paused = false;
       rebuildDots();
       if (fromZero) step = 0;
-      if (reduced) step = cfg.count() - 1;
+      if (motion.matches) step = cfg.count() - 1;
       paint();
       scheduleNext();
     }
@@ -157,320 +255,7 @@
     };
   }
 
-  /* ── 3. Interactive Hero Wordmark (Seamless Mouse-Leave Continuity!) ─── */
-  (function initHero() {
-    var svg = document.getElementById("heather-hero-svg");
-    if (!svg) return;
-
-    var gGeomBack = el("g", {}, svg);
-    var gStemBack = el("g", {}, svg);
-    var gText     = el("g", {}, svg);
-    var gFront    = el("g", {}, svg);
-    var gRule     = el("g", {}, svg);
-
-    // Delicate ⊢ proof bar beneath the wordmark
-    el("path", {
-      d: "M 155 292 L 155 308 M 155 300 L 170 300 M 184 300 L 706 300",
-      stroke: "currentColor",
-      "stroke-width": "1.2",
-      "stroke-opacity": "0.52",
-      fill: "none"
-    }, gRule);
-
-    var word = el("text", {
-      x: "430", y: "194", "text-anchor": "middle",
-      class: "hero-wordmark-text"
-    }, gText);
-    word.textContent = "heather";
-
-    var P0 = { x: 86,  y: 230 };
-    var P1 = { x: 270, y: 158 };
-    var P2 = { x: 585, y: 268 };
-    var P3 = { x: 786, y: 132 };
-
-    function evalB(t, sway) {
-      var s = sway || 0;
-      var p1y = P1.y + s * 6.5;
-      var p2y = P2.y - s * 5.5;
-      var p3y = P3.y + s * 5.0;
-      var u = 1 - t, u2 = u * u, u3 = u2 * u;
-      var t2 = t * t, t3 = t2 * t;
-      return {
-        x: u3 * P0.x + 3 * u2 * t * P1.x + 3 * u * t2 * P2.x + t3 * P3.x,
-        y: u3 * P0.y + 3 * u2 * t * p1y  + 3 * u * t2 * p2y  + t3 * p3y,
-        p1y: p1y, p2y: p2y, p3y: p3y
-      };
-    }
-    function d1(t, p1y, p2y, p3y) {
-      var u = 1 - t;
-      return {
-        x: 3 * u * u * (P1.x - P0.x) + 6 * u * t * (P2.x - P1.x) + 3 * t * t * (P3.x - P2.x),
-        y: 3 * u * u * (p1y  - P0.y) + 6 * u * t * (p2y  - p1y)  + 3 * t * t * (p3y  - p2y)
-      };
-    }
-    function d2(t, p1y, p2y, p3y) {
-      var u = 1 - t;
-      return {
-        x: 6 * u * (P2.x - 2 * P1.x + P0.x) + 6 * t * (P3.x - 2 * P2.x + P1.x),
-        y: 6 * u * (p2y  - 2 * p1y  + P0.y) + 6 * t * (p3y  - 2 * p2y  + p1y)
-      };
-    }
-
-    var echoCurve   = el("path", { fill: "none", stroke: "currentColor", "stroke-width": "0.85", "stroke-opacity": "0.2" }, gGeomBack);
-    var oscArc      = el("path", { fill: "none", stroke: "currentColor", "stroke-width": "0.95", "stroke-opacity": "0.32" }, gGeomBack);
-    var tangentLine = el("line", { stroke: "currentColor", "stroke-width": "0.95", "stroke-opacity": "0.38", "stroke-dasharray": "3.5 3" }, gGeomBack);
-    var radiusLine  = el("line", { stroke: "currentColor", "stroke-width": "0.75", "stroke-opacity": "0.22", "stroke-dasharray": "2 3" }, gGeomBack);
-    var centerDot   = el("circle", { r: "2.2", fill: "currentColor", "fill-opacity": "0.32" }, gGeomBack);
-    var stemMain    = el("path", { fill: "none", stroke: "currentColor", "stroke-width": "2.3", "stroke-linecap": "round" }, gStemBack);
-    var stemInner   = el("path", { fill: "none", stroke: "var(--bg)", "stroke-width": "0.65", "stroke-opacity": "0.45", "stroke-linecap": "round" }, gStemBack);
-
-    var needles = [
-      { t: 0.08, len: 28, ang: -0.58, front: false },
-      { t: 0.13, len: 26, ang:  0.54, front: true  },
-      { t: 0.27, len: 24, ang: -0.46, front: false },
-      { t: 0.34, len: 26, ang:  0.58, front: true  },
-      { t: 0.47, len: 22, ang: -0.42, front: false },
-      { t: 0.61, len: 25, ang:  0.52, front: true  },
-      { t: 0.72, len: 24, ang: -0.50, front: false },
-      { t: 0.83, len: 22, ang:  0.48, front: true  },
-      { t: 0.91, len: 20, ang: -0.44, front: true  }
-    ];
-    var needleEls = needles.map(function (ns) {
-      return el("path", { fill: "none", stroke: "currentColor", "stroke-width": "1.1", "stroke-linecap": "round", "stroke-opacity": "0.86" }, ns.front ? gFront : gStemBack);
-    });
-
-    var bells = [
-      { t: 0.19, side:  1, scale: 1.05, spread:  0.65 },
-      { t: 0.23, side:  1, scale: 0.88, spread:  0.90 },
-      { t: 0.26, side:  1, scale: 0.72, spread:  0.48 },
-      { t: 0.49, side:  1, scale: 0.84, spread:  0.68 },
-      { t: 0.53, side:  1, scale: 0.72, spread:  0.92 },
-      { t: 0.65, side: -1, scale: 0.74, spread: -0.52 },
-      { t: 0.76, side:  1, scale: 0.96, spread:  0.66 },
-      { t: 0.80, side:  1, scale: 0.86, spread:  0.92 },
-      { t: 0.84, side: -1, scale: 0.92, spread: -0.52 },
-      { t: 0.87, side:  1, scale: 1.06, spread:  0.56 },
-      { t: 0.90, side: -1, scale: 0.94, spread: -0.45 },
-      { t: 0.93, side:  1, scale: 0.90, spread:  0.44 },
-      { t: 0.96, side: -1, scale: 0.76, spread: -0.34 },
-      { t: 0.985, side: 1, scale: 0.68, spread:  0.22 }
-    ];
-    var bellEls = bells.map(function () {
-      var g = el("g", {}, gFront);
-      el("path", { d: "M 0 0 Q 3 5 4 10", fill: "none", stroke: "currentColor", "stroke-width": "1" }, g);
-      el("path", { d: "M 4 9 C -0.5 12, -2 19, 1.5 23.5 L 4 21.3 L 6.2 24 L 8.2 21.3 L 10.6 23 C 12.5 18, 9.6 11.5, 4 9 Z", fill: "var(--crimson)", stroke: "currentColor", "stroke-width": "1.05", "stroke-linejoin": "round" }, g);
-      el("path", { d: "M 3.6 12.5 C 2.6 15.2, 2.7 17.8, 3.6 19.6", fill: "none", stroke: "var(--bg)", "stroke-width": "0.9", "stroke-opacity": "0.55", "stroke-linecap": "round" }, g);
-      el("path", { d: "M 1.2 10.6 Q 4.2 7.6 7.2 10.4", fill: "none", stroke: "currentColor", "stroke-width": "1.15" }, g);
-      return g;
-    });
-
-    var focusDot = el("circle", { r: "3.4", fill: "var(--crimson)", stroke: "var(--bg)", "stroke-width": "1.3" }, gFront);
-
-    // Smooth drift state — continues seamlessly from exact t on pointerleave!
-    var DRIFT_CENTER = 0.54;
-    var DRIFT_AMP    = 0.36;
-    var swayPhase    = 0;
-    var driftAngle   = Math.asin((0.82 - DRIFT_CENTER) / DRIFT_AMP);
-    var driftDir     = 1;
-    var currentT     = 0.82;
-    var targetT      = 0.82;
-    var lastT        = 0.82;
-    var hovering     = false;
-
-    function render(sway) {
-      var p0 = evalB(0, sway);
-      var p1y = p0.p1y, p2y = p0.p2y, p3y = p0.p3y;
-
-      var stemD = "M " + P0.x + " " + P0.y +
-        " C " + P1.x + " " + p1y.toFixed(1) + ", " +
-                P2.x + " " + p2y.toFixed(1) + ", " +
-                P3.x + " " + p3y.toFixed(1);
-      stemMain.setAttribute("d", stemD);
-      stemInner.setAttribute("d", stemD);
-
-      echoCurve.setAttribute("d",
-        "M " + (P0.x + 12) + " " + (P0.y + 8) +
-        " C " + (P1.x + 10) + " " + (p1y - 16).toFixed(1) + ", " +
-                (P2.x - 10) + " " + (p2y + 18).toFixed(1) + ", " +
-                (P3.x + 8) + " " + (p3y + 20).toFixed(1)
-      );
-
-      for (var i = 0; i < needles.length; i++) {
-        var ns = needles[i];
-        var p = evalB(ns.t, sway);
-        var v = d1(ns.t, p1y, p2y, p3y);
-        var a0 = Math.atan2(v.y, v.x) + ns.ang;
-        var ex = p.x + Math.cos(a0) * ns.len;
-        var ey = p.y + Math.sin(a0) * ns.len;
-        var d = "M " + p.x.toFixed(1) + " " + p.y.toFixed(1) + " L " + ex.toFixed(1) + " " + ey.toFixed(1);
-        for (var k = 1; k <= 3; k++) {
-          var f = k / 3.5;
-          var lx = p.x + (ex - p.x) * f;
-          var ly = p.y + (ey - p.y) * f;
-          var ll = 6.2 - k * 0.7;
-          d += " M " + lx.toFixed(1) + " " + ly.toFixed(1) + " l " + (Math.cos(a0 - 0.56) * ll).toFixed(1) + " " + (Math.sin(a0 - 0.56) * ll).toFixed(1);
-          d += " M " + lx.toFixed(1) + " " + ly.toFixed(1) + " l " + (Math.cos(a0 + 0.56) * ll).toFixed(1) + " " + (Math.sin(a0 + 0.56) * ll).toFixed(1);
-        }
-        needleEls[i].setAttribute("d", d);
-      }
-
-      for (var j = 0; j < bells.length; j++) {
-        var bs = bells[j];
-        var bp = evalB(bs.t, sway);
-        var bv = d1(bs.t, p1y, p2y, p3y);
-        var near = Math.exp(-Math.pow((bs.t - currentT) / 0.11, 2));
-        var deg = (Math.atan2(bv.y, bv.x) + bs.spread) * (180 / Math.PI) + near * bs.side * 10 +
-          (reduced ? 0 : Math.sin(swayPhase * 2.3 + j * 1.7) * 2.4);
-        var sc = bs.scale * (1 + near * 0.19);
-        bellEls[j].setAttribute(
-          "transform",
-          "translate(" + bp.x.toFixed(1) + "," + bp.y.toFixed(1) + ") rotate(" + deg.toFixed(1) + ") scale(" + sc.toFixed(3) + ")"
-        );
-      }
-
-      var fp = evalB(currentT, sway);
-      var v1 = d1(currentT, p1y, p2y, p3y);
-      var v2 = d2(currentT, p1y, p2y, p3y);
-      var sp = Math.hypot(v1.x, v1.y) || 1;
-      var tx = v1.x / sp, ty = v1.y / sp;
-
-      var tHalf = 82;
-      tangentLine.setAttribute("x1", (fp.x - tx * tHalf).toFixed(1));
-      tangentLine.setAttribute("y1", (fp.y - ty * tHalf).toFixed(1));
-      tangentLine.setAttribute("x2", (fp.x + tx * tHalf).toFixed(1));
-      tangentLine.setAttribute("y2", (fp.y + ty * tHalf).toFixed(1));
-
-      var kappa = (v1.x * v2.y - v1.y * v2.x) / Math.pow(sp, 3);
-      var absK = Math.abs(kappa);
-
-      if (absK > 0.0012) {
-        var R = Math.min(220, 1 / absK);
-        var sign = kappa >= 0 ? 1 : -1;
-        var nx = -ty * sign, ny = tx * sign;
-        var cx = fp.x + nx * R, cy = fp.y + ny * R;
-        var ang0 = Math.atan2(fp.y - cy, fp.x - cx);
-        var span = Math.min(0.95, 84 / R);
-        var a1 = ang0 - span, a2 = ang0 + span;
-        oscArc.setAttribute("d",
-          "M " + (cx + Math.cos(a1) * R).toFixed(1) + " " + (cy + Math.sin(a1) * R).toFixed(1) +
-          " A " + R.toFixed(1) + " " + R.toFixed(1) + " 0 0 1 " +
-          (cx + Math.cos(a2) * R).toFixed(1) + " " + (cy + Math.sin(a2) * R).toFixed(1)
-        );
-        oscArc.setAttribute("opacity", "1");
-        radiusLine.setAttribute("x1", fp.x.toFixed(1));
-        radiusLine.setAttribute("y1", fp.y.toFixed(1));
-        radiusLine.setAttribute("x2", cx.toFixed(1));
-        radiusLine.setAttribute("y2", cy.toFixed(1));
-        radiusLine.setAttribute("opacity", R < 175 ? "1" : "0");
-        centerDot.setAttribute("cx", cx.toFixed(1));
-        centerDot.setAttribute("cy", cy.toFixed(1));
-        centerDot.setAttribute("opacity", R < 175 ? "1" : "0");
-      } else {
-        oscArc.setAttribute("opacity", "0");
-        radiusLine.setAttribute("opacity", "0");
-        centerDot.setAttribute("opacity", "0");
-      }
-
-      focusDot.setAttribute("cx", fp.x.toFixed(1));
-      focusDot.setAttribute("cy", fp.y.toFixed(1));
-    }
-
-    function ptrToT(clientX) {
-      var rect = svg.getBoundingClientRect();
-      var rel = (clientX - rect.left) / (rect.width || 1);
-      return Math.min(0.94, Math.max(0.10, (rel - 0.1) / 0.82));
-    }
-
-    svg.addEventListener("pointerenter", function (e) { hovering = true; targetT = ptrToT(e.clientX); });
-    svg.addEventListener("pointermove", function (e) {
-      hovering = true;
-      targetT = ptrToT(e.clientX);
-      if (reduced) { currentT = targetT; render(0); }
-    });
-    svg.addEventListener("pointerleave", function () {
-      // Seamlessly hand off to gentle drift at the EXACT currentT & movement direction!
-      hovering = false;
-      var vel = currentT - lastT;
-      if (Math.abs(vel) > 0.0004) driftDir = vel >= 0 ? 1 : -1;
-      var norm = Math.max(-1, Math.min(1, (currentT - DRIFT_CENTER) / DRIFT_AMP));
-      var base = Math.asin(norm);
-      driftAngle = driftDir >= 0 ? base : (Math.PI - base);
-    });
-
-    // Weather: now and then a petal lets go of a bell and drifts off downwind.
-    var petals = [];
-    var petalWait = 170;
-    function stepPetals(k, sway) {
-      petalWait -= k;
-      if (petalWait <= 0 && petals.length < 2) {
-        var bs = bells[(Math.random() * bells.length) | 0];
-        var bp = evalB(bs.t, sway);
-        petals.push({
-          node: el("path", { d: "M 0 0 C 2.4 -2.2, 6 -1.6, 7.4 1 C 5 3.2, 1.8 2.6, 0 0 Z", fill: "var(--crimson)", "pointer-events": "none", opacity: "0" }, gFront),
-          x: bp.x + 3, y: bp.y + 17,
-          rot: Math.random() * 360, vr: (Math.random() - 0.5) * 2.6,
-          age: 0, life: 380 + Math.random() * 140,
-          ph: Math.random() * 6.28, sc: 0.8 + Math.random() * 0.45
-        });
-        petalWait = 280 + Math.random() * 400;
-      }
-      for (var i = petals.length - 1; i >= 0; i--) {
-        var pt = petals[i];
-        pt.age += k;
-        if (pt.age >= pt.life) {
-          gFront.removeChild(pt.node);
-          petals.splice(i, 1);
-          continue;
-        }
-        pt.x += (0.30 + 0.34 * Math.sin(pt.age * 0.021 + pt.ph)) * k;
-        pt.y += (0.30 + 0.16 * Math.sin(pt.age * 0.047 + pt.ph * 1.7)) * k;
-        pt.rot += (pt.vr + 1.6 * Math.sin(pt.age * 0.04 + pt.ph)) * k;
-        var op = Math.min(1, pt.age / 24) * Math.min(1, (pt.life - pt.age) / 110) * 0.78;
-        pt.node.setAttribute("opacity", op.toFixed(3));
-        pt.node.setAttribute("transform", "translate(" + pt.x.toFixed(1) + "," + pt.y.toFixed(1) + ") rotate(" + pt.rot.toFixed(1) + ") scale(" + pt.sc.toFixed(2) + ")");
-      }
-    }
-
-    if (reduced) {
-      render(0);
-    } else {
-      var heroVisible = true;
-      var rafId = null;
-      var lastNow = 0;
-      var frame = function (now) {
-        rafId = null;
-        // k normalises to 60 Hz so the vine moves the same on faster displays.
-        var k = lastNow ? Math.min(3, (now - lastNow) / 16.667) : 1;
-        lastNow = now;
-        swayPhase += 0.011 * k;
-        lastT = currentT;
-        if (hovering) {
-          currentT += (targetT - currentT) * Math.min(1, 0.11 * k);
-        } else {
-          driftAngle += 0.0046 * k;
-          targetT = DRIFT_CENTER + DRIFT_AMP * Math.sin(driftAngle);
-          currentT += (targetT - currentT) * Math.min(1, 0.08 * k);
-        }
-        // A slow swell on top of the sway reads as passing gusts.
-        var sway = Math.sin(swayPhase * 0.8) * (0.78 + 0.22 * Math.sin(swayPhase * 0.21));
-        render(sway);
-        stepPetals(k, sway);
-        if (heroVisible) rafId = window.requestAnimationFrame(frame);
-      };
-      rafId = window.requestAnimationFrame(frame);
-      if ("IntersectionObserver" in window) {
-        new IntersectionObserver(function (entries) {
-          heroVisible = entries[entries.length - 1].isIntersecting;
-          if (heroVisible && rafId === null) {
-            lastNow = 0;
-            rafId = window.requestAnimationFrame(frame);
-          }
-        }).observe(svg);
-      }
-    }
-  })();
-
-  /* ── 4. Sketch 1: memchr8 (with explicit theorem callouts) ───────────── */
+  /* Sketch 1: memchr8 (with explicit theorem callouts) */
   var activeTab = "memchr";
   var inView = false;
 
@@ -600,7 +385,7 @@
     });
   }
 
-  /* ── 5. Sketch 2: get_checked vs. get_unchecked proof erasure ────────── */
+  /* Sketch 2: get_checked vs. get_unchecked proof erasure */
   var erasedStepper = makeStepper({
     dotsEl: document.getElementById("dots-erased"),
     replayBtn: document.getElementById("replay-erased"),
@@ -656,7 +441,7 @@
 
       // Emitted x86-64 panel
       var asmTitle = el("text", { x: 14, y: 88, "font-family": "var(--serif)", "font-style": "italic", "font-size": "12.5", fill: "var(--ink-muted)" }, svg);
-      asmTitle.textContent = stage === 0 ? "Compiled x86-64 (runtime bounds check)" : (stage === 1 ? "Checking before codegen…" : "Compiled x86-64 (bare load)");
+      asmTitle.textContent = stage === 0 ? "x86-64 excerpt (runtime bounds check)" : (stage === 1 ? "Checking before codegen…" : "Compiled x86-64 (bare load)");
 
       el("rect", {
         x: 14, y: 96, width: 352, height: 108, rx: "3",
@@ -685,18 +470,19 @@
       if (stage === 0) {
         asmRow(118, "cmp  %rsi, %rdx", "; runtime i < len?", { bg: "var(--crimson-soft)", color: "var(--crimson)", bold: true, ccolor: "var(--crimson)" });
         asmRow(140, "jae  .oob", "; branch if out of bounds", { bg: "var(--crimson-soft)", color: "var(--crimson)", bold: true, ccolor: "var(--crimson)" });
-        asmRow(164, "mov  (%rdi,%rdx,8), %rax", "; load xs[i]", { bold: true });
-        asmRow(186, "ret", "", { bold: true });
+        asmRow(164, "mov  (%rdi,%rdx,8), %rcx", "; load xs[i]", { bold: true });
+        asmRow(186, "mov  %rcx, %rax", "; return value", { bold: true });
       } else if (stage === 1) {
         asmRow(118, "cmp  %rsi, %rdx", "; redundant — proved by h", { op: "0.55", strike: true, color: "var(--crimson)", ccolor: "var(--sage)" });
         asmRow(140, "jae  .oob", "; dead branch", { op: "0.55", strike: true, color: "var(--crimson)", ccolor: "var(--sage)" });
-        asmRow(164, "mov  (%rdi,%rdx,8), %rax", "; load xs[i]", { bold: true });
-        asmRow(186, "ret", "", { bold: true });
+        asmRow(164, "mov  (%rdi,%rdx,8), %rcx", "; load xs[i]", { bold: true });
+        asmRow(186, "mov  %rcx, %rax", "; return value", { bold: true });
       } else {
         var note = el("text", { x: 28, y: 120, "font-family": "var(--mono)", "font-size": "10", fill: "var(--sage)" }, svg);
         note.textContent = "; %rdi = xs.ptr, %rdx = i  (no cmp, no jae, no h)";
-        asmRow(148, "mov  (%rdi,%rdx,8), %rax", "; unchecked bare load ✓", { bg: "var(--sage-soft)", bold: true, ccolor: "var(--sage)" });
-        asmRow(174, "ret", "", { bold: true });
+        asmRow(145, "mov  (%rdi,%rdx,8), %rcx", "; unchecked load ✓", { bg: "var(--sage-soft)", bold: true, ccolor: "var(--sage)" });
+        asmRow(167, "mov  %rcx, %rax", "; return value", { bold: true });
+        asmRow(189, "ret", "", { bold: true });
       }
 
       if (status) {
@@ -704,12 +490,12 @@
           ? "<strong><code>get_checked</code></strong>: no proof parameter — must emit <code>cmp</code> + <code>jae</code> at run time."
           : stage === 1
             ? "<strong><code>get_unchecked</code></strong>: kernel checks <code>h: i.toNat() &lt; xs.len()</code> at compile time."
-            : "<strong>Erased</strong>: proof <code>h</code> and bounds branch vanish — bare <code>mov</code> + <code>ret</code>.";
+            : "<strong>Erased</strong>: proof <code>h</code> and bounds branch vanish — the load remains.";
       }
     }
   });
 
-  /* ── 6. Sketch 3: Midpoint overflow — BOTH naive & safe + ⊢ bv_omega ─── */
+  /* Sketch 3: Midpoint overflow — BOTH naive & safe + ⊢ bv_omega */
   var midStepper = makeStepper({
     dotsEl: document.getElementById("dots-midpoint"),
     replayBtn: document.getElementById("replay-midpoint"),
@@ -792,7 +578,7 @@
     }
   });
 
-  /* ── 7. Sketch 4: Optimizer rewrite trace (slower, poppy/mergy, X-out) ─ */
+  /* Sketch 4: Optimizer rewrite trace (slower, poppy/mergy, X-out) */
   var optStepper = makeStepper({
     dotsEl: document.getElementById("dots-optimizer"),
     replayBtn: document.getElementById("replay-optimizer"),
@@ -913,9 +699,9 @@
     }
   });
 
-  /* ── 8. Tab switching + Viewport-Gated Start (IntersectionObserver) ──── */
+  /* Tab switching + Viewport-Gated Start (IntersectionObserver) */
   var tabs = Array.prototype.slice.call(document.querySelectorAll(".tab-btn"));
-  var panels = Array.prototype.slice.call(document.querySelectorAll(".specimen-panel"));
+  var panels = Array.prototype.slice.call(document.querySelectorAll("#specimens .specimen-panel"));
   var steppers = {
     memchr: memchrStepper,
     erased: erasedStepper,
@@ -931,6 +717,7 @@
     stopAll();
     activeTab = id;
     tabs.forEach(function (t) {
+      t.tabIndex = t.dataset.tab === id ? 0 : -1;
       t.setAttribute("aria-selected", t.dataset.tab === id ? "true" : "false");
     });
     panels.forEach(function (p) {
@@ -941,10 +728,10 @@
     } else {
       steppers[id].showStatic();
     }
-    refreshPens();
   }
 
   tabs.forEach(function (t, idx) {
+    t.tabIndex = idx ? -1 : 0;
     t.addEventListener("click", function () { activateTab(t.dataset.tab); });
     t.addEventListener("keydown", function (e) {
       if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
@@ -959,7 +746,7 @@
   // Render initial resting frames before scrolling into view
   Object.keys(steppers).forEach(function (k) { steppers[k].showStatic(); });
 
-  // Wait until #specimens is properly visible in viewport before starting animations!
+  // Tall mobile sections may never reach a fixed percentage of visibility.
   var specSection = document.getElementById("specimens");
   if (specSection && "IntersectionObserver" in window) {
     var io = new IntersectionObserver(function (entries) {
@@ -971,14 +758,14 @@
         inView = false;
         stopAll();
       }
-    }, { threshold: 0.35 });
+    });
     io.observe(specSection);
   } else if (specSection) {
     inView = true;
     steppers[activeTab].start(true);
   }
 
-  /* ── 9. Chapter III: Constructive Reals (exp, exp' = exp, log) ──────── */
+  /* Constructive Reals (exp, exp' = exp, log) */
   var mathInView = false;
   var mathStepper = makeStepper({
     dotsEl: document.getElementById("dots-math"),
@@ -1157,6 +944,10 @@
     }
   });
 
+  motion.addEventListener("change", () => {
+    if (inView) steppers[activeTab].start(true);
+    if (mathInView) mathStepper.start(true);
+  });
   mathStepper.showStatic();
   var mathSection = document.getElementById("math");
   if (mathSection && "IntersectionObserver" in window) {
@@ -1169,271 +960,11 @@
         mathInView = false;
         mathStepper.stop();
       }
-    }, { threshold: 0.35 });
+    });
     ioMath.observe(mathSection);
   } else if (mathSection) {
     mathInView = true;
     mathStepper.start(true);
   }
 
-  /* ── 10. Watercolour wash behind the Heather column ──────────────────── */
-  var layoutWash = function () {};
-  (function initWash() {
-    var table = document.querySelector(".compare");
-    var frame = table && table.closest(".compare-frame");
-    var head = table && table.querySelector("thead th.col-heather");
-    if (!frame || !head) return;
-
-    var wash = document.createElement("div");
-    wash.className = "wash";
-    wash.setAttribute("aria-hidden", "true");
-    frame.insertBefore(wash, table);
-    document.documentElement.classList.add("has-wash");
-
-    var lastKey = "";
-    layoutWash = function () {
-      var fr = frame.getBoundingClientRect();
-      var tr = table.getBoundingClientRect();
-      var cr = head.getBoundingClientRect();
-      if (!cr.width) return;
-      // `pad` is room for the wobbling edge; the wash stops at the table's right
-      // edge so it never adds to what the scrolling wrapper has to scroll.
-      var pad = 12;
-      var left = Math.round(cr.left - fr.left - pad - 5);
-      var top = Math.round(cr.top - fr.top - pad - 7);
-      var W = Math.round(tr.right - fr.left - left);
-      var H = Math.round(tr.bottom - cr.top + 14 + pad * 2);
-      var key = [left, top, W, H].join(",");
-      if (key === lastKey) return;
-      lastKey = key;
-      wash.style.left = left + "px";
-      wash.style.top = top + "px";
-      wash.style.width = W + "px";
-      wash.style.height = H + "px";
-      var rw = W - pad - 9, rh = H - pad * 2;
-      var warp = '<feTurbulence type="fractalNoise" baseFrequency="0.007 0.011" numOctaves="2" seed="11" result="warp"/>' +
-        '<feDisplacementMap in="SourceGraphic" in2="warp" scale="34" xChannelSelector="R" yChannelSelector="G" result="shape"/>';
-      var region = 'filterUnits="userSpaceOnUse" x="0" y="0" width="' + W + '" height="' + H + '" color-interpolation-filters="sRGB"';
-      wash.innerHTML =
-        '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '"><defs>' +
-        // Fill: wobble the edge, then let slow noise pool the pigment and fine noise grain it.
-        '<filter id="wash-fill" ' + region + '>' + warp +
-          '<feTurbulence type="fractalNoise" baseFrequency="0.019 0.027" numOctaves="4" seed="4" result="slow"/>' +
-          '<feColorMatrix in="slow" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.25 1.27" result="pool"/>' +
-          '<feComposite in="shape" in2="pool" operator="in" result="pooled"/>' +
-          '<feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="2" result="fine"/>' +
-          '<feColorMatrix in="fine" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.9 1.3" result="grain"/>' +
-          '<feComposite in="pooled" in2="grain" operator="in"/>' +
-        '</filter>' +
-        // Rim: pigment gathers where the wash dried, along the same wobbling edge.
-        '<filter id="wash-rim" ' + region + '>' + warp + '<feGaussianBlur in="shape" stdDeviation="1.1"/></filter>' +
-        '</defs>' +
-        '<rect class="wash-fill" filter="url(#wash-fill)" x="' + pad + '" y="' + pad + '" width="' + rw + '" height="' + rh + '" rx="9"/>' +
-        '<rect class="wash-glaze" filter="url(#wash-fill)" x="' + (pad + 10) + '" y="' + (pad + 4) + '" width="' + Math.round(rw * 0.78) + '" height="' + Math.round(rh * 0.6) + '" rx="30"/>' +
-        '<rect class="wash-rim" filter="url(#wash-rim)" x="' + pad + '" y="' + pad + '" width="' + rw + '" height="' + rh + '" rx="9"/>' +
-        '</svg>';
-    };
-    layoutWash();
-
-    if (reduced || !("IntersectionObserver" in window)) {
-      wash.classList.add("painted");
-    } else {
-      var ioWash = new IntersectionObserver(function (entries) {
-        if (entries.some(function (e) { return e.isIntersecting; })) {
-          wash.classList.add("painted");
-          ioWash.disconnect();
-        }
-      }, { threshold: 0.3 });
-      ioWash.observe(table);
-    }
-  })();
-
-  /* ── 11. Pen strokes under `.pen` phrases ────────────────────────────── */
-  var penEls = Array.prototype.slice.call(document.querySelectorAll(".pen"));
-
-  function seededRandom(str) {
-    var seed = 2166136261;
-    for (var i = 0; i < str.length; i++) seed = Math.imul(seed ^ str.charCodeAt(i), 16777619);
-    return function () {
-      seed = (seed + 0x6D2B79F5) | 0;
-      var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  }
-
-  // One pass of a pen: a tapered ribbon along a slightly unsteady line that
-  // presses in at the start and lifts away at the end.
-  function penPath(W, H, k, rnd) {
-    var a1 = (rnd() - 0.5) * 2.6 * k;
-    var a2 = (rnd() - 0.5) * 1.3 * k;
-    var p1 = rnd() * 2, p2 = rnd() * 6;
-    var lift = (0.6 + rnd() * 1.3) * k;
-    var n = Math.max(12, Math.round(W / 7));
-    var top = [], bot = [];
-    for (var i = 0; i <= n; i++) {
-      var u = i / n;
-      var x = 1.5 * k + u * (W - 3 * k);
-      var cy = H / 2 + a1 * Math.sin(u * Math.PI * 1.25 + p1) + a2 * Math.sin(u * Math.PI * 3.3 + p2) - lift * u * u;
-      var th = (0.3 + 1.5 * Math.pow(Math.sin(Math.PI * (0.04 + u * 0.94)), 0.5) * (1 - 0.4 * u)) * k;
-      top.push(x.toFixed(1) + " " + (cy - th / 2).toFixed(2));
-      bot.unshift(x.toFixed(1) + " " + (cy + th / 2).toFixed(2));
-    }
-    return "M " + top.concat(bot).join(" L ") + " Z";
-  }
-
-  function refreshPens() {
-    penEls.forEach(function (span, pi) {
-      var old = span.querySelectorAll(".pen-stroke");
-      for (var o = 0; o < old.length; o++) span.removeChild(old[o]);
-      var rects = Array.prototype.slice.call(span.getClientRects()).filter(function (r) { return r.width > 4; });
-      if (!rects.length) return;
-      var fs = parseFloat(window.getComputedStyle(span).fontSize) || 18;
-      var k = fs / 18;
-      var rnd = seededRandom(span.textContent + pi);
-      rects.forEach(function (r, i) {
-        var padX = 4 * k, H = 10 * k, W = r.width + padX * 2;
-        var svg = el("svg", { class: "pen-stroke", width: W.toFixed(1), height: H.toFixed(1), viewBox: "0 0 " + W.toFixed(1) + " " + H.toFixed(1), "aria-hidden": "true" });
-        el("path", { d: penPath(W, H, k, rnd) }, svg);
-        svg.style.setProperty("--d", (i * 430) + "ms");
-        span.appendChild(svg);
-        // Where an absolutely positioned child of a wrapped inline lands is
-        // browser-defined, so measure and correct rather than assume.
-        var at = svg.getBoundingClientRect();
-        svg.style.left = (r.left - padX - at.left) + "px";
-        svg.style.top = (r.bottom - fs * 0.12 - H / 2 - at.top) + "px";
-      });
-    });
-  }
-  refreshPens();
-
-  if (reduced || !("IntersectionObserver" in window)) {
-    penEls.forEach(function (p) { p.classList.add("inked"); });
-  } else {
-    var ioPen = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) {
-          e.target.classList.add("inked");
-          ioPen.unobserve(e.target);
-        }
-      });
-    }, { threshold: 0.9, rootMargin: "0px 0px -10% 0px" });
-    penEls.forEach(function (p) { ioPen.observe(p); });
-  }
-
-  /* ── 12. Sprig dividers: chapter n carries n bells ───────────────────── */
-  (function initSprigs() {
-    var heads = Array.prototype.slice.call(document.querySelectorAll(".chapter-head"));
-    if (!heads.length) return;
-    document.documentElement.classList.add("has-sprigs");
-
-    var leafT = [0.06, 0.15, 0.26, 0.37, 0.63, 0.73, 0.84, 0.93];
-    var bellT = [0.79, 0.67, 0.89, 0.30, 0.20, 0.955];
-    var bellTilt = [-10, 9, -18, 12, -6, -24];
-    var sprigs = [];
-
-    heads.forEach(function (head, idx) {
-      var rubric = head.querySelector(".rubric");
-      if (!rubric) return;
-      var s = idx % 2 ? -1 : 1;
-      var P = [{ x: 8, y: 20 + 2 * s }, { x: 98, y: 20 - 9 * s }, { x: 224, y: 20 + 9 * s }, { x: 312, y: 20 - 4 * s }];
-      function at(t) {
-        var u = 1 - t;
-        return {
-          x: u * u * u * P[0].x + 3 * u * u * t * P[1].x + 3 * u * t * t * P[2].x + t * t * t * P[3].x,
-          y: u * u * u * P[0].y + 3 * u * u * t * P[1].y + 3 * u * t * t * P[2].y + t * t * t * P[3].y
-        };
-      }
-      function angle(t) {
-        var u = 1 - t;
-        return Math.atan2(
-          3 * u * u * (P[1].y - P[0].y) + 6 * u * t * (P[2].y - P[1].y) + 3 * t * t * (P[3].y - P[2].y),
-          3 * u * u * (P[1].x - P[0].x) + 6 * u * t * (P[2].x - P[1].x) + 3 * t * t * (P[3].x - P[2].x)
-        );
-      }
-
-      var svg = el("svg", { class: "sprig", viewBox: "0 0 320 50", "aria-hidden": "true" });
-      el("path", {
-        class: "sprig-stem", pathLength: "1",
-        d: "M " + P[0].x + " " + P[0].y + " C " + P[1].x + " " + P[1].y + ", " + P[2].x + " " + P[2].y + ", " + P[3].x + " " + P[3].y
-      }, svg);
-
-      var nBells = Math.min(idx + 1, bellT.length);
-      leafT.forEach(function (t, i) {
-        var up = i % 2 === 0;
-        // Bells hang below the stem, so a needle that shares their spot goes above.
-        for (var b = 0; b < nBells; b++) if (Math.abs(bellT[b] - t) < 0.05) up = true;
-        var p = at(t);
-        var a0 = angle(t) + (up ? -1 : 1) * (0.62 + (i % 3) * 0.08);
-        var len = 9.5 + (i % 3);
-        var ex = p.x + Math.cos(a0) * len, ey = p.y + Math.sin(a0) * len;
-        var d = "M " + p.x.toFixed(1) + " " + p.y.toFixed(1) + " L " + ex.toFixed(1) + " " + ey.toFixed(1);
-        for (var q = 1; q <= 2; q++) {
-          var f = q / 2.6;
-          var lx = p.x + (ex - p.x) * f, ly = p.y + (ey - p.y) * f;
-          var ll = 3.6 - q * 0.6;
-          d += " M " + lx.toFixed(1) + " " + ly.toFixed(1) + " l " + (Math.cos(a0 - 0.6) * ll).toFixed(1) + " " + (Math.sin(a0 - 0.6) * ll).toFixed(1);
-          d += " M " + lx.toFixed(1) + " " + ly.toFixed(1) + " l " + (Math.cos(a0 + 0.6) * ll).toFixed(1) + " " + (Math.sin(a0 + 0.6) * ll).toFixed(1);
-        }
-        el("path", {
-          class: "sprig-leaf", d: d,
-          style: "--ox:" + p.x.toFixed(1) + "px;--oy:" + p.y.toFixed(1) + "px;--d:" + Math.round(120 + t * 1000) + "ms"
-        }, svg);
-      });
-
-      for (var b = 0; b < nBells; b++) {
-        var bp = at(bellT[b]);
-        bell(svg, bp.x, bp.y, angle(bellT[b]) * 180 / Math.PI + bellTilt[b], 0.6, "sprig-bell", 420 + bellT[b] * 1000);
-      }
-
-      head.insertBefore(svg, rubric.nextSibling);
-      sprigs.push(svg);
-    });
-
-    if (reduced || !("IntersectionObserver" in window)) {
-      sprigs.forEach(function (sv) { sv.classList.add("grown"); });
-    } else {
-      var ioSprig = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          if (e.isIntersecting) {
-            e.target.classList.add("grown");
-            ioSprig.unobserve(e.target);
-          }
-        });
-      }, { threshold: 0.8, rootMargin: "0px 0px -6% 0px" });
-      sprigs.forEach(function (sv) { ioSprig.observe(sv); });
-    }
-  })();
-
-  /* ── 13. Charts: bars grow in when their figure scrolls into view ────── */
-  (function initFigures() {
-    var figs = Array.prototype.slice.call(document.querySelectorAll(".bench"));
-    if (!figs.length || reduced || !("IntersectionObserver" in window)) return;
-    figs.forEach(function (f) { f.classList.add("pre"); });
-    var ioFig = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) {
-          e.target.classList.remove("pre");
-          ioFig.unobserve(e.target);
-        }
-      });
-    }, { threshold: 0.25 });
-    figs.forEach(function (f) { ioFig.observe(f); });
-  })();
-
-  /* ── 14. Keep measured overlays in step with layout ──────────────────── */
-  var relayoutTimer = null;
-  function relayout() {
-    if (relayoutTimer) clearTimeout(relayoutTimer);
-    relayoutTimer = setTimeout(function () {
-      relayoutTimer = null;
-      layoutWash();
-      refreshPens();
-    }, 120);
-  }
-  // Sprigs were inserted after the first measurements, and webfonts shift text.
-  relayout();
-  window.addEventListener("resize", relayout);
-  window.addEventListener("load", relayout);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
 })();

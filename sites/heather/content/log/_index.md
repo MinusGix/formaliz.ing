@@ -1,5 +1,5 @@
 +++
-title = "Log"
+title = "Development log"
 singular = "Log"
-description = "Development log."
+description = "Notes on Heather’s language, compiler and proof checker."
 +++
